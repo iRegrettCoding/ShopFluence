@@ -1,15 +1,165 @@
 ---
 import { site } from '../data/site';
+import { demos } from '../data/demos';
 import BrandLogo from './icons/BrandLogo.astro';
+
+const columns = [
+  {
+    title: 'Explore',
+    links: [
+      { href: '#work', label: 'Our work' },
+      { href: '#services', label: 'Services' },
+      { href: '#process', label: 'How it works' },
+      { href: '#pricing', label: 'Pricing' },
+    ],
+  },
+  {
+    title: 'Studio',
+    links: [
+      { href: '#promise', label: 'Our promise' },
+      { href: '#about', label: 'About us' },
+      { href: '#faq', label: 'FAQ' },
+      { href: '#contact', label: 'Contact' },
+    ],
+  },
+];
+
+const linkClass = 'text-slate-300 transition-colors duration-200 hover:text-white';
+const labelClass = 'text-[12px] font-semibold tracking-[0.16em] text-slate-400 uppercase';
 ---
 
-<footer data-on-dark class="bg-navy text-slate-300">
-  <div class="page-container flex flex-wrap items-center justify-between gap-4 py-9 text-[14px]">
-    <span class="flex items-center gap-2.5 font-display text-[17px] font-bold text-white">
-      <BrandLogo class="size-8 shrink-0" />
-      <span>{site.nameParts[0]}<span class="text-[#7CB2FF]">{site.nameParts[1]}</span></span>
-    </span>
-    <span>We build websites for local businesses · {site.location}</span>
-    <span>© {site.year} {site.name}</span>
+<!--
+  Site footer: navy in both light and dark mode (data-on-dark keeps its
+  colours). Brand + blurb, link columns, the live demos, contact details,
+  then a bottom bar. Extra bottom padding keeps the floating WhatsApp
+  button from covering the last line.
+-->
+<footer
+  data-on-dark
+  class="relative overflow-hidden bg-navy text-[15px] text-slate-300"
+  aria-labelledby="footer-title"
+>
+  <!-- Soft blue glow at the top -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_60%_100%_at_50%_0%,rgba(37,99,235,0.22),transparent_70%)]"
+  >
+  </div>
+
+  <div class="page-container relative pt-16 pb-24">
+    <h2 id="footer-title" class="sr-only">About {site.name}</h2>
+
+    <div class="grid grid-cols-2 gap-x-8 gap-y-11 md:grid-cols-3 lg:grid-cols-[1.5fr_0.8fr_0.8fr_1fr_1.2fr]">
+      <!-- Brand -->
+      <div class="col-span-2 flex flex-col gap-4 md:col-span-3 lg:col-span-1 lg:pr-6">
+        <a href="#top" class="flex items-center gap-3 self-start text-white hover:text-white">
+          <BrandLogo class="size-11 shrink-0" />
+          <span class="flex flex-col leading-[1.15]">
+            <span class="font-display text-[21px] font-bold"
+              >{site.nameParts[0]}<span class="text-[#7CB2FF]">{site.nameParts[1]}</span></span
+            >
+            <span class="text-[11px] font-semibold tracking-[0.18em] text-slate-400 uppercase">{site.tagline}</span>
+          </span>
+        </a>
+        <p class="max-w-[340px] text-slate-400">
+          Fast, mobile-first websites for shops, cafés, salons and local businesses. Founder-led, from{' '}
+          {site.location} to the world.
+        </p>
+      </div>
+
+      <!-- Link columns -->
+      {
+        columns.map((col) => (
+          <nav aria-label={col.title} class="flex flex-col gap-4">
+            <h3 class={labelClass}>{col.title}</h3>
+            <ul class="flex flex-col gap-2.5">
+              {col.links.map((l) => (
+                <li>
+                  <a href={l.href} class={linkClass}>
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+
+      <!-- Live demos -->
+      <nav aria-label="Live demos" class="flex flex-col gap-4">
+        <h3 class={labelClass}>Live demos</h3>
+        <ul class="flex flex-col gap-2.5">
+          {
+            demos.map((d) => (
+              <li>
+                <a href={`/demos/${d.slug}/`} class={`group flex flex-col ${linkClass}`}>
+                  <span>
+                    {d.name}
+                    <span
+                      aria-hidden="true"
+                      class="inline-block text-slate-500 transition-transform duration-200 ease-soft group-hover:translate-x-0.5 group-hover:text-white"
+                    >
+                      ↗
+                    </span>
+                  </span>
+                  <span class="text-[13px] text-slate-500">{d.kind}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <!-- Contact -->
+      <div class="col-span-2 flex flex-col gap-4 md:col-span-1">
+        <h3 class={labelClass}>Get in touch</h3>
+        <ul class="flex flex-col gap-2.5">
+          <li>
+            {
+              site.whatsappNumber ? (
+                <a href={site.whatsappUrl} class="font-semibold text-white hover:text-[#7CB2FF]">
+                  {site.phoneDisplay}
+                </a>
+              ) : (
+                <span class="font-semibold text-white">{site.phoneDisplay}</span>
+              )
+            }
+            <span class="block text-[13px] text-slate-500">WhatsApp or call</span>
+          </li>
+          <li>
+            {
+              site.email.includes('@') ? (
+                <a href={`mailto:${site.email}`} class="font-semibold break-all text-white hover:text-[#7CB2FF]">
+                  {site.email}
+                </a>
+              ) : (
+                <span class="font-semibold text-white">{site.email}</span>
+              )
+            }
+            <span class="block text-[13px] text-slate-500">We reply within one working day</span>
+          </li>
+          <li class="text-slate-400">{site.location} · Working worldwide</li>
+        </ul>
+        <a
+          href="#contact"
+          class="btn btn-shine btn-glow mt-1 self-start rounded-[10px] bg-brand px-4.5 py-3 text-[15px] font-semibold text-white hover:text-white"
+        >
+          Get a free demo
+        </a>
+      </div>
+    </div>
+
+    <!-- Bottom bar -->
+    <div
+      class="mt-14 flex flex-col gap-3 border-t border-white/10 pt-7 text-[13px] text-slate-400 md:flex-row md:items-center md:justify-between"
+    >
+      <p>
+        {`© ${site.year} ${site.name} · ${site.location} · Free demo first — no payment until you like it.`}
+      </p>
+      <a href="#top" class="group inline-flex items-center gap-1.5 self-start text-slate-300 hover:text-white">
+        Back to top
+        <span aria-hidden="true" class="transition-transform duration-200 ease-soft group-hover:-translate-y-0.5">↑</span>
+      </a>
+    </div>
   </div>
 </footer>

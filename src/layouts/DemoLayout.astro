@@ -1,7 +1,8 @@
 ---
 /**
  * Page shell for the demo websites under /demos/.
- * - Applies the demo's colours and heading font (CSS variables)
+ * - Applies the demo's colours (light and dark palettes) and heading font
+ * - Floating back-to-top button and "Back to ShopFluence" pill
  * - Kept out of Google (noindex) and out of the sitemap: these are concepts
  * - Thin studio bar at the top, and a small message ("toast")
  *   for demo buttons that would open WhatsApp, call, etc. on a real site
@@ -12,9 +13,11 @@ import '@fontsource-variable/fraunces';
 import '@fontsource-variable/playfair-display';
 import '../styles/global.css';
 import { site } from '../data/site';
-import type { DemoSite } from '../data/demos/types';
+import type { DemoPalette, DemoSite } from '../data/demos/types';
 import ScrollReveal from '../components/ScrollReveal.astro';
 import DemoIcon from '../components/demo/DemoIcon.astro';
+import BrandLogo from '../components/icons/BrandLogo.astro';
+import BackToTop from '../components/BackToTop.astro';
 
 interface Props {
   demo: DemoSite;
@@ -22,21 +25,42 @@ interface Props {
 const { demo } = Astro.props;
 const t = demo.theme;
 
-const vars = [
-  `--d-bg:${t.bg}`,
-  `--d-surface:${t.surface}`,
-  `--d-soft:${t.soft}`,
-  `--d-ink:${t.ink}`,
-  `--d-muted:${t.muted}`,
-  `--d-line:${t.line}`,
-  `--d-accent:${t.accent}`,
-  `--d-accent-ink:${t.accentInk}`,
-  `--d-highlight:${t.highlight}`,
-  `--d-radius:${t.radius}`,
-  `--d-btn-radius:calc(${t.radius} * 0.6)`,
-  `--d-shadow:${t.dark ? '0 18px 40px rgb(0 0 0 / 0.45)' : '0 18px 40px rgb(15 23 42 / 0.1)'}`,
-  `--font-display:${t.font}`,
-].join(';');
+// Light and dark colours. The demo is designed in one of them (t), and
+// `t.alt` holds the other.
+const light: DemoPalette = t.dark ? t.alt : t;
+const dark: DemoPalette = t.dark ? t : t.alt;
+
+const palette = (p: DemoPalette, isDark: boolean) =>
+  [
+    `--d-bg:${p.bg}`,
+    `--d-surface:${p.surface}`,
+    `--d-soft:${p.soft}`,
+    `--d-ink:${p.ink}`,
+    `--d-muted:${p.muted}`,
+    `--d-line:${p.line}`,
+    `--d-accent:${p.accent}`,
+    `--d-accent-ink:${p.accentInk}`,
+    `--d-highlight:${p.highlight}`,
+    `--d-hero-bg:${p.heroBg}`,
+    `--d-shadow:${isDark ? '0 18px 40px rgb(0 0 0 / 0.45)' : '0 18px 40px rgb(15 23 42 / 0.1)'}`,
+    // Floating back-to-top button takes the demo's colours
+    `--btt-bg:${p.surface}`,
+    `--btt-ink:${p.ink}`,
+    `--btt-accent:${p.accent}`,
+    `--btt-accent-ink:${p.accentInk}`,
+  ].join(';');
+
+const shared = [`--d-radius:${t.radius}`, `--d-btn-radius:calc(${t.radius} * 0.6)`, `--font-display:${t.font}`].join(';');
+
+// Light by default; html[data-theme="dark"] (set by the script in <head>) switches palettes.
+const themeCss =
+  `body[data-demo]{${shared};${palette(light, false)}}` +
+  `html[data-theme='dark'] body[data-demo]{${palette(dark, true)}}` +
+  // Phones: centre the back-to-top button over the round WhatsApp button
+  `@media (max-width:639px){body[data-demo]{--btt-right:28px}}`;
+
+// Each demo remembers its own light/dark choice.
+const themeKey = `demo-theme:${demo.slug}`;
 ---
 
 <!doctype html>
@@ -48,7 +72,25 @@ const vars = [
     <meta name="description" content={demo.meta.description} />
     <!-- Concept demo: keep it out of search results -->
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content={t.bg} />
+    <meta name="theme-color" content={t.bg} data-light={light.bg} data-dark={dark.bg} />
+    <style is:inline set:html={themeCss} />
+    <!--
+      Light / dark mode: the visitor's saved choice for this demo, otherwise
+      the mode the demo was designed in. Runs before the page draws (no flash).
+      The ?embed still (home-page mockup pictures) always uses the designed mode.
+    -->
+    <script is:inline define:vars={{ themeKey, designedDark: !!t.dark }}>
+      const root = document.documentElement;
+      const embed = new URLSearchParams(location.search).has('embed');
+      let saved = null;
+      try {
+        saved = embed ? null : localStorage.getItem(themeKey);
+      } catch {}
+      const isDark = saved ? saved === 'dark' : designedDark;
+      if (isDark) root.dataset.theme = 'dark';
+      const meta = document.querySelector('meta[name="theme-color"]');
+      meta?.setAttribute('content', isDark ? meta.dataset.dark : meta.dataset.light);
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -60,26 +102,89 @@ const vars = [
       if (new URLSearchParams(location.search).has('embed')) document.documentElement.dataset.embed = '';
     </script>
   </head>
-  <body data-demo style={vars} class="bg-(--d-bg) text-(--d-ink)">
+  <body data-demo class="bg-(--d-bg) text-(--d-ink)">
     <!-- Studio bar: makes clear this is a concept demo -->
-    <div class="bg-navy text-[13px] text-slate-300 in-data-embed:hidden" data-on-dark>
-      <div class="mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-5 py-2">
-        <a href="/#work" class="inline-flex items-center gap-1.5 font-medium text-slate-300 hover:text-white">
-          <DemoIcon name="arrow-left" size={15} />
-          <span class="hidden sm:inline">{site.name}</span>
-          <span class="sm:hidden">Back</span>
+    <div
+      id="studio-bar"
+      class="relative overflow-hidden border-b border-brand/40 bg-navy text-[14px] text-slate-300 in-data-embed:hidden md:text-[15px]"
+      data-on-dark
+    >
+      <!-- Soft blue glow behind the middle, so the bar reads as a banner -->
+      <div
+        class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_140%_at_50%_0%,rgba(37,99,235,0.35),transparent_70%)]"
+        aria-hidden="true"
+      >
+      </div>
+      <div class="relative mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-4 py-2.5 md:px-5 md:py-3">
+        <!-- Back to the studio site -->
+        <a
+          href="/#work"
+          class="group/back inline-flex shrink-0 items-center gap-2 font-display font-bold text-white hover:text-white"
+          aria-label={`Back to ${site.name}`}
+        >
+          <span
+            class="flex size-7 items-center justify-center rounded-full bg-white/10 transition-[translate,background-color] duration-300 ease-soft group-hover/back:-translate-x-0.5 group-hover/back:bg-white/20"
+          >
+            <DemoIcon name="arrow-left" size={15} />
+          </span>
+          <BrandLogo class="size-7 shrink-0" />
+          <span class="hidden text-[16px] sm:inline">
+            {site.nameParts[0]}<span class="text-[#7CB2FF]">{site.nameParts[1]}</span>
+          </span>
         </a>
-        <span class="hidden text-center md:inline">
-          Concept demo by {site.name} — this could be <em>your</em> shop's website.
-        </span>
-        <span class="text-center md:hidden">Concept demo</span>
-        <a href="/#contact" class="font-semibold text-white underline-offset-4 hover:underline">
-          Get yours free →
+
+        <!-- What this page is -->
+        <p class="flex min-w-0 items-center justify-center gap-2.5 text-center">
+          <span
+            class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold tracking-[0.1em] text-white uppercase ring-1 ring-white/20 md:text-[12px]"
+          >
+            <span class="size-1.5 rounded-full bg-[#4ADE80] shadow-[0_0_8px_#4ADE80]" aria-hidden="true"></span>
+            <span class="sm:hidden">Demo</span><span class="hidden sm:inline">Concept demo</span>
+          </span>
+          <span class="hidden truncate lg:inline">
+            This could be <em class="font-semibold text-white not-italic">your</em> shop's website, built free by {site.name}.
+          </span>
+        </p>
+
+        <!-- Call to action -->
+        <a
+          href="/#contact"
+          class="btn btn-shine shrink-0 rounded-lg bg-brand px-3 py-2 text-[13px] font-semibold whitespace-nowrap text-white shadow-[0_8px_20px_-6px_rgba(37,99,235,0.7)] hover:text-white md:px-4 md:text-[14px]"
+        >
+          Get yours free<span class="hidden sm:inline"> →</span>
         </a>
       </div>
     </div>
 
     <slot />
+
+    <!-- Floating back-to-top button (same as the studio site, in the demo's colours) -->
+    <BackToTop />
+
+    <!--
+      Floating way back to the studio site. Appears (just below the demo's
+      sticky header) once the studio bar above has scrolled out of view, so
+      visitors never have to scroll up to leave the demo.
+    -->
+    <a
+      id="studio-pill"
+      href="/#work"
+      class:list={[
+        // Light mode: white pill, navy text
+        "group/pill invisible fixed top-[calc(var(--header-h)+12px)] left-4 z-50 flex -translate-y-2 items-center gap-2 rounded-full bg-white py-1.5 pr-4 pl-2 text-[14px] font-semibold text-navy opacity-0 shadow-[0_12px_30px_-10px_rgba(15,23,42,0.3),0_0_0_1px_rgba(15,23,42,0.08)] transition-[opacity,translate,visibility,scale,box-shadow,background-color,color] duration-300 ease-soft hover:text-navy hover:shadow-[0_16px_34px_-10px_rgba(37,99,235,0.4),0_0_0_1px_rgba(37,99,235,0.25)] active:scale-95 active:duration-75 data-shown:visible data-shown:translate-y-0 data-shown:opacity-100 in-data-embed:hidden md:left-5",
+        // Dark mode: navy pill, white text, light edge so it stands out on dark pages
+        "dark:bg-navy dark:text-white dark:shadow-[0_12px_30px_-8px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.12)_inset] dark:ring-1 dark:ring-white/25 dark:hover:text-white dark:hover:shadow-[0_16px_34px_-8px_rgba(37,99,235,0.5),0_0_0_1px_rgba(255,255,255,0.18)_inset]",
+      ]}
+    >
+      <span
+        class="flex size-7 items-center justify-center rounded-full bg-navy/6 transition-[translate,background-color] dark:bg-white/10 duration-300 ease-soft group-hover/pill:-translate-x-0.5 group-hover/pill:bg-brand/10 dark:group-hover/pill:bg-white/15"
+        aria-hidden="true"
+      >
+        <DemoIcon name="arrow-left" size={15} />
+      </span>
+      <BrandLogo class="size-6 shrink-0" />
+      <span>Back to {site.name}</span>
+    </a>
 
     <!-- Message shown by demo-only buttons -->
     <div
@@ -112,6 +217,19 @@ const vars = [
 
       // Lets other scripts on the page (e.g. booking) show a message too.
       document.addEventListener('demo:toast', (e) => showToast((e as CustomEvent<string>).detail));
+
+      // Floating "Back to ShopFluence" pill: shown once the studio bar is off screen.
+      const bar = document.getElementById('studio-bar');
+      const pill = document.getElementById('studio-pill');
+      if (bar && pill) {
+        // Lets iPhones show the press effect on tap.
+        pill.addEventListener('touchstart', () => {}, { passive: true });
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver(([entry]) => pill.toggleAttribute('data-shown', !entry.isIntersecting)).observe(bar);
+        } else {
+          pill.setAttribute('data-shown', '');
+        }
+      }
     </script>
   </body>
 </html>

@@ -23,7 +23,7 @@ const fill = (tile: DemoTile) => `background: ${tileBg(tile.colors)}`;
 const zoom = 'absolute inset-0 transition-transform duration-700 ease-soft group-hover:scale-[1.04]';
 ---
 
-<section id="top" style={`background: ${demo.theme.heroBg}`} aria-labelledby="hero-title">
+<section id="top" style="background: var(--d-hero-bg)" aria-labelledby="hero-title">
   {
     hero.layout === 'collage' && (
       <div class="mx-auto grid max-w-[1200px] items-center gap-12 px-5 py-14 md:grid-cols-[1.05fr_1fr] md:py-22">

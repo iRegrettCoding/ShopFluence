@@ -53,16 +53,16 @@ const country = 'India';
 const location = `${city}, ${country}`;
 
 /** How the number is shown on the page, e.g. '+1 555 123 4567' */
-const phoneDisplay = '[YOUR NUMBER]'; // [PLACEHOLDER]
+const phoneDisplay = '+91 70474 55114';
 
 /**
  * WhatsApp number for https://wa.me/<number>: digits only, international
  * format, no '+', spaces or dashes (e.g. '15551234567').
  * While empty, WhatsApp buttons scroll to the contact form instead.
  */
-const whatsappNumber = ''; // [PLACEHOLDER]
+const whatsappNumber = '917047455114';
 
-const email = '[YOUR EMAIL]'; // [PLACEHOLDER]
+const email = 'souradipmaiti6@gmail.com';
 
 /** Pre-filled message when someone taps a WhatsApp button. */
 const whatsappMessage = `Hi ${name}, I'd like a free demo website for my business.`;

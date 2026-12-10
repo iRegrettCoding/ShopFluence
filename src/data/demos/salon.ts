@@ -23,6 +23,20 @@ export const salon: DemoSite = {
     radius: '24px',
     heroBg:
       'radial-gradient(ellipse 60% 55% at 90% 15%, #D7F0E4, transparent 70%), radial-gradient(ellipse 45% 40% at 0% 100%, #FCE7F3, transparent 70%), #F4FAF7',
+    // Dark mode: deep forest green with fresh mint accents
+    alt: {
+      bg: '#0D1A14',
+      surface: '#14251D',
+      soft: '#1B3127',
+      ink: '#ECFDF5',
+      muted: '#A7C9B6',
+      line: '#26412F',
+      accent: '#4ADE80',
+      accentInk: '#052E16',
+      highlight: '#86EFAC',
+      heroBg:
+        'radial-gradient(ellipse 60% 55% at 90% 15%, rgb(34 197 94 / 0.16), transparent 70%), radial-gradient(ellipse 45% 40% at 0% 100%, rgb(236 72 153 / 0.12), transparent 70%), #0D1A14',
+    },
   },
   nav: [
     { label: 'Services', href: '#services' },

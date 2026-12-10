@@ -37,7 +37,8 @@ export interface DemoAction {
   icon?: DemoIconName;
 }
 
-export interface DemoTheme {
+/** The colours of one mode (light or dark) of a demo */
+export interface DemoPalette {
   /** Page background */
   bg: string;
   /** Cards */
@@ -55,14 +56,24 @@ export interface DemoTheme {
   accentInk: string;
   /** Eyebrows, prices and small accents */
   highlight: string;
+  /** Background of the hero section (any CSS background) */
+  heroBg: string;
+}
+
+/**
+ * A demo's look. The colours at the top level are the mode the demo is
+ * designed in (the one visitors see first); `alt` is the other mode, used
+ * when a visitor flips the light/dark toggle.
+ */
+export interface DemoTheme extends DemoPalette {
   /** CSS font-family for headings */
   font: string;
   /** Corner radius for cards, e.g. '18px' */
   radius: string;
-  /** Background of the hero section (any CSS background) */
-  heroBg: string;
-  /** Dark theme: lighter shadows and borders */
+  /** Designed in dark mode (so `alt` is the light version) */
   dark?: boolean;
+  /** The other mode's colours: dark ones for a light demo, light for a dark one */
+  alt: DemoPalette;
 }
 
 /** Two colours for a soft gradient "photo" tile */

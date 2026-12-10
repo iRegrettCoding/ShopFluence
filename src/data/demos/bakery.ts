@@ -26,6 +26,20 @@ export const bakery: DemoSite = {
     radius: '20px',
     heroBg:
       'radial-gradient(ellipse 60% 55% at 88% 18%, #FDE7D3, transparent 70%), radial-gradient(ellipse 45% 40% at 0% 100%, #FFEBD9, transparent 70%), #FFF8F1',
+    // Dark mode: warm espresso with toasted-orange accents
+    alt: {
+      bg: '#1C1310',
+      surface: '#271B16',
+      soft: '#35241C',
+      ink: '#FDF2E9',
+      muted: '#D6B8A4',
+      line: '#432C22',
+      accent: '#FB923C',
+      accentInk: '#1C1310',
+      highlight: '#FDBA74',
+      heroBg:
+        'radial-gradient(ellipse 60% 55% at 88% 18%, rgb(194 65 12 / 0.24), transparent 70%), radial-gradient(ellipse 45% 40% at 0% 100%, rgb(154 52 18 / 0.18), transparent 70%), #1C1310',
+    },
   },
   nav: [
     { label: 'Menu', href: '#menu' },

@@ -17,7 +17,7 @@ const label = 'flex flex-col gap-1.5 text-[14px] font-semibold text-slate-700';
       </p>
       <div class="flex flex-col gap-1.5 text-[16px] font-medium text-white">
         <span>
-          WhatsApp / Call:
+          WhatsApp / Call:{' '}
           {
             site.whatsappNumber ? (
               <a href={site.whatsappUrl} class="text-white underline underline-offset-2">
@@ -29,7 +29,7 @@ const label = 'flex flex-col gap-1.5 text-[14px] font-semibold text-slate-700';
           }
         </span>
         <span>
-          Email:
+          Email:{' '}
           {
             site.email.includes('@') ? (
               <a href={`mailto:${site.email}`} class="text-white underline underline-offset-2">

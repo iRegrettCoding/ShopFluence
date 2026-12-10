@@ -28,6 +28,20 @@ export const boutique: DemoSite = {
     heroBg:
       'radial-gradient(ellipse 55% 60% at 90% 10%, rgb(161 98 7 / 0.28), transparent 70%), radial-gradient(ellipse 40% 45% at 0% 100%, rgb(127 29 29 / 0.22), transparent 70%), #18181B',
     dark: true,
+    // Light mode: ivory and black, with antique-gold accents
+    alt: {
+      bg: '#FAF8F5',
+      surface: '#FFFFFF',
+      soft: '#F1ECE4',
+      ink: '#18181B',
+      muted: '#52525B',
+      line: '#E4DED4',
+      accent: '#18181B',
+      accentInk: '#FAFAFA',
+      highlight: '#A16207',
+      heroBg:
+        'radial-gradient(ellipse 55% 60% at 90% 10%, rgb(234 179 8 / 0.2), transparent 70%), radial-gradient(ellipse 40% 45% at 0% 100%, rgb(190 18 60 / 0.08), transparent 70%), #FAF8F5',
+    },
   },
   nav: [
     { label: 'New in', href: '#collection' },
