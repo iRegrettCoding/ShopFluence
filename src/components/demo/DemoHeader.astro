@@ -1,0 +1,33 @@
+---
+import type { DemoSite } from '../../data/demos/types';
+import DemoButton from './DemoButton.astro';
+
+interface Props {
+  demo: DemoSite;
+}
+const { demo } = Astro.props;
+---
+
+<header
+  class="sticky top-0 z-40 border-b border-(--d-line) bg-(--d-bg)/85 backdrop-blur-[14px] backdrop-saturate-150"
+>
+  <nav class="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between gap-6 px-5" aria-label="Main">
+    <a href="#top" class:list={['font-display text-[22px] leading-none font-bold', demo.nameClass]}>{demo.name}</a>
+    <div class="flex items-center gap-7">
+      <ul class="hidden items-center gap-7 text-[15px] font-medium md:flex">
+        {
+          demo.nav.map((n) => (
+            <li>
+              <a href={n.href} class="text-(--d-muted) transition-colors hover:text-(--d-ink)">
+                {n.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <DemoButton action={demo.primary} size="sm" ariaLabel={demo.primary.label}>
+        <span class="max-sm:sr-only">{demo.primary.label}</span>
+      </DemoButton>
+    </div>
+  </nav>
+</header>

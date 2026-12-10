@@ -1,0 +1,143 @@
+---
+import Check from './icons/Check.astro';
+import PriceStamp from './PriceStamp.astro';
+import { getImage } from 'astro:assets';
+import { site } from '../data/site';
+// Pictures of the demo pages, made by `npm run mockups` (scripts/capture-mockups.mjs).
+// Re-run it after changing the bakery or salon demo.
+import bakeryShot from '../assets/mockups/bakery-desktop.webp';
+import salonShot from '../assets/mockups/salon-phone.webp';
+
+const ticks = ['Mobile-first & Google-ready', 'We launch in about 7 days', 'We hand you full ownership'];
+
+// Sized for sharp display at 2× (browser mockup is 504px wide, phone 162px).
+const bakery = await getImage({ src: bakeryShot, width: 1008, format: 'webp', quality: 82 });
+const salon = await getImage({ src: salonShot, width: 340, format: 'webp', quality: 82 });
+
+// The demo's header, cut from the same picture and pinned at the top of the
+// screen, so it stays put while the page slides (like a sticky header).
+const headerStrip = (src: string) => `background: url(${src}) center top / 100% auto no-repeat`;
+---
+
+<section
+  id="top"
+  class="spot-surface bg-slate-100"
+  style="--extra-bg: radial-gradient(ellipse 55% 45% at 12% 15%, rgb(37 99 235 / 0.08), transparent 60%), radial-gradient(ellipse 50% 40% at 90% 85%, rgb(21 128 61 / 0.06), transparent 60%);"
+>
+  <div class="page-container flex flex-wrap items-center gap-14 py-22">
+    <!-- Copy (each piece rises in on load, one after another) -->
+    <div class="flex min-w-0 flex-[1_1_460px] flex-col gap-6">
+      <span
+        style="--d: 0ms"
+        class="hero-in self-start rounded-full border border-slate-300 bg-surface px-3.5 py-1.5 text-[14px] font-semibold text-slate-700"
+      >
+        Web design studio for local businesses
+      </span>
+      <h1 style="--d: 80ms" class="hero-in text-[clamp(38px,6vw,60px)] leading-[1.05] font-bold tracking-[-0.02em] text-ink">
+        We build websites that bring customers <span class="text-brand-ink">through the door.</span>
+      </h1>
+      <p style="--d: 160ms" class="hero-in max-w-[540px] text-[19px] text-slate-600">
+        {site.name} designs and builds fast, mobile-friendly websites for shops, cafés, salons and
+        local businesses — sites that get found on Google and turn visitors into calls, WhatsApp messages
+        and walk-ins.
+      </p>
+      <div style="--d: 240ms" class="hero-in flex flex-wrap gap-3">
+        <a
+          href="#work"
+          class="btn btn-shine btn-glow rounded-xl bg-brand px-6.5 py-4 text-[17px] font-semibold text-white hover:text-white"
+        >
+          See what we build
+        </a>
+        <a
+          href="#contact"
+          class="btn btn-outline rounded-xl border border-slate-300 bg-surface px-6.5 py-4 text-[17px] font-semibold text-ink"
+        >
+          Get a free demo
+        </a>
+      </div>
+      <ul style="--d: 320ms" class="hero-in flex flex-wrap gap-x-6 gap-y-2.5 text-[15px] font-medium text-slate-700">
+        {
+          ticks.map((t) => (
+            <li class="flex items-center gap-2">
+              <Check />
+              {t}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <!-- Mockups -->
+    <div style="--d: 200ms" class="hero-in min-w-0 flex-[1_1_440px]">
+      <div class="relative md:pr-14 md:pb-10">
+        <!-- $0 stamp: top-right on phones, top-left overlapping the mockup on larger screens.
+             Pops in after the mockup lands. -->
+        <PriceStamp
+          style="--d: 650ms"
+          class="stamp-in absolute top-[-46px] right-[-6px] z-2 size-28 -rotate-10 md:top-[-52px] md:right-auto md:left-[-62px] md:size-34"
+        />
+
+        <!-- Browser mockup: picture of the Bloom Bakery demo (desktop layout).
+             Hover it and the page slides up like scrolling; its header stays pinned. -->
+        <div
+          class="overflow-hidden rounded-2xl border border-slate-300 bg-surface shadow-[0_24px_60px_rgba(15,23,42,0.14)]"
+          aria-hidden="true"
+          data-mock
+        >
+          <div class="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
+            <span class="size-[11px] rounded-full bg-slate-300"></span>
+            <span class="size-[11px] rounded-full bg-slate-300"></span>
+            <span class="size-[11px] rounded-full bg-slate-300"></span>
+            <span class="ml-3 flex-1 rounded-md bg-[#EEF2F7] px-3 dark:bg-slate-200 py-1 text-[12px] text-slate-600">bloombakery.com</span>
+          </div>
+          <div class="relative aspect-[504/426] overflow-hidden bg-[#FFF8F1]">
+            <img
+              src={bakery.src}
+              alt=""
+              width={bakery.attributes.width}
+              height={bakery.attributes.height}
+              decoding="async"
+              class="mock-page absolute inset-x-0 top-0 h-auto w-full"
+              style="--mock-shift: 62%"
+            />
+            <div class="absolute inset-x-0 top-0 aspect-[1280/73]" style={headerStrip(bakery.src)}></div>
+          </div>
+        </div>
+
+        <!-- Phone mockup: picture of the Glow Salon demo (phone layout).
+             Hidden on phones (and not downloaded there); floats gently. -->
+        <div
+          class="float-slow absolute right-0 bottom-0 hidden h-[340px] w-[176px] overflow-hidden rounded-[30px] border-[7px] border-navy bg-[#F4FAF7] shadow-[0_24px_50px_rgba(15,23,42,0.25)] md:block"
+          aria-hidden="true"
+          data-mock
+        >
+          <div class="relative size-full overflow-hidden">
+            <picture>
+              <!-- Phones never show this mockup: give them a tiny blank image instead -->
+              <source media="(max-width: 760px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
+              <img
+                src={salon.src}
+                alt=""
+                width={salon.attributes.width}
+                height={salon.attributes.height}
+                loading="lazy"
+                decoding="async"
+                class="mock-page absolute inset-x-0 top-0 h-auto w-full"
+                style="--mock-shift: 62%"
+              />
+            </picture>
+            <div
+              class="absolute inset-x-0 top-0 aspect-[375/73] bg-[length:100%_auto] bg-top bg-no-repeat md:bg-(image:--strip)"
+              style={`--strip: url(${salon.src})`}
+            >
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="mt-3 text-center text-[13px] text-slate-500">
+        Concept designs from our studio — a bakery site and a salon booking page
+      </p>
+    </div>
+  </div>
+</section>
+

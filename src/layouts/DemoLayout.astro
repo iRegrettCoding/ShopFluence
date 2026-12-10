@@ -1,0 +1,117 @@
+---
+/**
+ * Page shell for the demo websites under /demos/.
+ * - Applies the demo's colours and heading font (CSS variables)
+ * - Kept out of Google (noindex) and out of the sitemap: these are concepts
+ * - Thin studio bar at the top, and a small message ("toast")
+ *   for demo buttons that would open WhatsApp, call, etc. on a real site
+ */
+import '@fontsource-variable/inter';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/playfair-display';
+import '../styles/global.css';
+import { site } from '../data/site';
+import type { DemoSite } from '../data/demos/types';
+import ScrollReveal from '../components/ScrollReveal.astro';
+import DemoIcon from '../components/demo/DemoIcon.astro';
+
+interface Props {
+  demo: DemoSite;
+}
+const { demo } = Astro.props;
+const t = demo.theme;
+
+const vars = [
+  `--d-bg:${t.bg}`,
+  `--d-surface:${t.surface}`,
+  `--d-soft:${t.soft}`,
+  `--d-ink:${t.ink}`,
+  `--d-muted:${t.muted}`,
+  `--d-line:${t.line}`,
+  `--d-accent:${t.accent}`,
+  `--d-accent-ink:${t.accentInk}`,
+  `--d-highlight:${t.highlight}`,
+  `--d-radius:${t.radius}`,
+  `--d-btn-radius:calc(${t.radius} * 0.6)`,
+  `--d-shadow:${t.dark ? '0 18px 40px rgb(0 0 0 / 0.45)' : '0 18px 40px rgb(15 23 42 / 0.1)'}`,
+  `--font-display:${t.font}`,
+].join(';');
+---
+
+<!doctype html>
+<html lang="en" style="--header-h: 72px">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{demo.meta.title}</title>
+    <meta name="description" content={demo.meta.description} />
+    <!-- Concept demo: keep it out of search results -->
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content={t.bg} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={demo.meta.title} />
+    <meta property="og:description" content={demo.meta.description} />
+    <!-- ?embed: still version, captured as the pictures in the home-page mockups -->
+    <script is:inline>
+      if (new URLSearchParams(location.search).has('embed')) document.documentElement.dataset.embed = '';
+    </script>
+  </head>
+  <body data-demo style={vars} class="bg-(--d-bg) text-(--d-ink)">
+    <!-- Studio bar: makes clear this is a concept demo -->
+    <div class="bg-navy text-[13px] text-slate-300 in-data-embed:hidden" data-on-dark>
+      <div class="mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-5 py-2">
+        <a href="/#work" class="inline-flex items-center gap-1.5 font-medium text-slate-300 hover:text-white">
+          <DemoIcon name="arrow-left" size={15} />
+          <span class="hidden sm:inline">{site.name}</span>
+          <span class="sm:hidden">Back</span>
+        </a>
+        <span class="hidden text-center md:inline">
+          Concept demo by {site.name} — this could be <em>your</em> shop's website.
+        </span>
+        <span class="text-center md:hidden">Concept demo</span>
+        <a href="/#contact" class="font-semibold text-white underline-offset-4 hover:underline">
+          Get yours free →
+        </a>
+      </div>
+    </div>
+
+    <slot />
+
+    <!-- Message shown by demo-only buttons -->
+    <div
+      id="demo-toast"
+      role="status"
+      aria-live="polite"
+      class="pointer-events-none fixed inset-x-4 bottom-24 z-60 mx-auto max-w-[440px] translate-y-3 rounded-xl bg-navy px-4.5 py-3.5 text-[14px] text-white opacity-0 shadow-[0_18px_40px_rgb(15_23_42/0.35)] transition duration-300 ease-soft data-shown:translate-y-0 data-shown:opacity-100"
+    >
+    </div>
+
+    <ScrollReveal />
+
+    <script>
+      const toast = document.getElementById('demo-toast')!;
+      let timer: number | undefined;
+
+      // Any element with data-demo-toast shows its message when clicked.
+      document.addEventListener('click', (e) => {
+        const btn = (e.target as Element).closest<HTMLElement>('[data-demo-toast]');
+        if (!btn || !btn.dataset.demoToast) return;
+        showToast(btn.dataset.demoToast);
+      });
+
+      function showToast(text: string) {
+        toast.textContent = text;
+        toast.setAttribute('data-shown', '');
+        clearTimeout(timer);
+        timer = window.setTimeout(() => toast.removeAttribute('data-shown'), 4500);
+      }
+
+      // Lets other scripts on the page (e.g. booking) show a message too.
+      document.addEventListener('demo:toast', (e) => showToast((e as CustomEvent<string>).detail));
+    </script>
+  </body>
+</html>

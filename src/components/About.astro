@@ -1,0 +1,48 @@
+---
+import { Image } from 'astro:assets';
+import { site } from '../data/site';
+---
+
+<section id="about" class="spot-surface bg-slate-100" aria-labelledby="about-title">
+  <div class="page-container flex flex-wrap items-center gap-12 py-24">
+    <div class="flex min-w-0 flex-[1_1_380px] flex-col gap-4" data-reveal>
+      <div class="eyebrow text-brand-ink">Who we are</div>
+      <h2 id="about-title" class="section-title">Real people you can talk to</h2>
+      <p class="text-[17px] text-slate-600">
+        We're a small studio based in {site.location}, working with local shops around the world. We started
+        {site.name} because too many great small businesses are invisible online — and agencies are too expensive
+        for them.
+      </p>
+      <p class="text-[17px] text-slate-600">
+        When you message us, you talk to one of us directly. No sales team, no call centre.
+      </p>
+    </div>
+
+    <ul class="flex min-w-0 flex-[1_1_560px] flex-wrap gap-5" data-reveal-stagger>
+      {
+        site.founders.map((f, i) => (
+          <li class="card-lift group min-w-0 flex-[1_1_260px] overflow-hidden rounded-[18px] border border-slate-200 bg-surface">
+            {f.photo ? (
+              <Image
+                src={f.photo}
+                alt={f.photoAlt ?? `Photo of ${f.name}`}
+                widths={[320, 520, 720]}
+                sizes="(max-width: 760px) 100vw, 360px"
+                class="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-soft group-hover:scale-[1.03]"
+              />
+            ) : (
+              <div class="flex aspect-[4/3] w-full items-center justify-center bg-blue-100 font-semibold text-blue-900 transition-transform duration-500 ease-soft group-hover:scale-[1.03]">
+                {f.photoLabel ?? `Founder ${i + 1} photo`}
+              </div>
+            )}
+            <div class="flex flex-col gap-1 px-5.5 py-5">
+              <h3 class="text-[20px]">{f.name}</h3>
+              <span class="text-[14px] font-semibold text-brand-ink">{f.role}</span>
+              <p class="mt-1.5 text-[15px] text-slate-600">{f.bio}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

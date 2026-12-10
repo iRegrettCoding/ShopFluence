@@ -1,0 +1,44 @@
+---
+const reasons = [
+  {
+    title: 'Checked before they visit',
+    text: "No photos, no hours, no number to call — customers start doubting a shop before they've seen it.",
+  },
+  {
+    title: "Lost customers don't complain",
+    text: 'Nobody says they chose another shop because yours was hard to find online. They simply go.',
+  },
+  {
+    title: 'Reputation stops at the door',
+    text: 'Regulars know how good a shop is. New customers can only judge what they see on their screen.',
+  },
+  {
+    title: 'An old website loses customers too',
+    text: 'Wrong hours, a dead phone number or a 10-year-old design make people wonder if the shop is still open.',
+  },
+];
+---
+
+<section class="spot-surface" aria-labelledby="why-title">
+  <div class="page-container flex flex-col gap-10 py-24">
+    <div class="max-w-[720px]" data-reveal>
+      <div class="eyebrow text-brand-ink">Why it matters</div>
+      <h2 id="why-title" class="section-title mt-2">A missing or outdated website quietly loses customers</h2>
+      <p class="mt-3.5 text-[17px] text-slate-600">
+        Most people look a shop up on their phone before stepping out. What they find there decides whether
+        they visit you — or the shop down the road.
+      </p>
+    </div>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-6" data-reveal-stagger>
+      {
+        reasons.map((r, i) => (
+          <div class="card-lift flex flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-6.5 hover:bg-surface">
+            <span class="font-display text-[15px] font-bold text-brand-ink">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="text-[21px]">{r.title}</h3>
+            <p class="text-[15px] text-slate-600">{r.text}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

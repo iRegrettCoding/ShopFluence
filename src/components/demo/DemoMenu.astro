@@ -1,0 +1,36 @@
+---
+import type { MenuSection } from '../../data/demos/types';
+import DemoHeading from './DemoHeading.astro';
+
+interface Props {
+  section: MenuSection;
+}
+const { section } = Astro.props;
+---
+
+<section id={section.id} class="py-20 md:py-24" aria-labelledby={`${section.id}-title`}>
+  <div class="mx-auto flex max-w-[1200px] flex-col gap-10 px-5">
+    <DemoHeading id={section.id} eyebrow={section.eyebrow} title={section.title} intro={section.intro} />
+    <div class="grid gap-6 md:grid-cols-3" data-reveal-stagger>
+      {
+        section.groups.map((g) => (
+          <div class="rounded-(--d-radius) border border-(--d-line) bg-(--d-surface) p-6 transition duration-300 ease-soft hover:-translate-y-1 hover:shadow-(--d-shadow)">
+            <h3 class="mb-4 text-[22px]">{g.name}</h3>
+            <ul class="flex flex-col gap-4">
+              {g.items.map((item) => (
+                <li class="flex flex-col">
+                  <span class="flex items-baseline gap-2">
+                    <span class="font-semibold">{item.name}</span>
+                    <span class="flex-1 -translate-y-1 border-b border-dotted border-(--d-line)" aria-hidden="true" />
+                    <span class="font-bold text-(--d-highlight)">{item.price}</span>
+                  </span>
+                  {item.desc && <span class="text-[14px] text-(--d-muted)">{item.desc}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

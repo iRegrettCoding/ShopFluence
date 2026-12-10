@@ -1,0 +1,41 @@
+---
+/**
+ * A demo button. With `href` it's a link; without, it shows a small message
+ * (the action's `toast`) explaining what it does on a real site.
+ */
+import type { DemoAction } from '../../data/demos/types';
+import DemoIcon from './DemoIcon.astro';
+
+interface Props {
+  action: DemoAction;
+  variant?: 'primary' | 'secondary';
+  size?: 'md' | 'sm';
+  class?: string;
+  /** Overrides the visible label for screen readers (e.g. icon-only on phones) */
+  ariaLabel?: string;
+}
+const { action, variant = 'primary', size = 'md', class: className, ariaLabel } = Astro.props;
+
+const classes = [
+  'btn inline-flex cursor-pointer items-center justify-center gap-2 rounded-(--d-btn-radius) font-semibold whitespace-nowrap',
+  size === 'md' ? 'px-5.5 py-3.5 text-[16px]' : 'px-4 py-2.5 text-[14px]',
+  variant === 'primary'
+    ? 'btn-shine bg-(--d-accent) text-(--d-accent-ink) hover:shadow-[0_12px_28px_rgb(0_0_0/0.2)]'
+    : 'border border-(--d-line) bg-(--d-surface) text-(--d-ink) hover:border-(--d-highlight)',
+  className,
+];
+---
+
+{
+  action.href ? (
+    <a href={action.href} class:list={classes} aria-label={ariaLabel}>
+      {action.icon && <DemoIcon name={action.icon} size={size === 'md' ? 20 : 18} />}
+      <slot>{action.label}</slot>
+    </a>
+  ) : (
+    <button type="button" class:list={classes} data-demo-toast={action.toast} aria-label={ariaLabel}>
+      {action.icon && <DemoIcon name={action.icon} size={size === 'md' ? 20 : 18} />}
+      <slot>{action.label}</slot>
+    </button>
+  )
+}

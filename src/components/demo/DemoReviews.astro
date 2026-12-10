@@ -1,0 +1,38 @@
+---
+import type { ReviewsSection } from '../../data/demos/types';
+import DemoHeading from './DemoHeading.astro';
+import DemoIcon from './DemoIcon.astro';
+
+interface Props {
+  section: ReviewsSection;
+}
+const { section } = Astro.props;
+---
+
+<section id={section.id} class="py-20 md:py-24" aria-labelledby={`${section.id}-title`}>
+  <div class="mx-auto flex max-w-[1200px] flex-col gap-10 px-5">
+    <DemoHeading id={section.id} eyebrow={section.eyebrow} title={section.title} center />
+    <ul class="grid gap-6 md:grid-cols-3" data-reveal-stagger>
+      {
+        section.items.map((r) => (
+          <li class="flex flex-col gap-4 rounded-(--d-radius) border border-(--d-line) bg-(--d-surface) p-6 transition duration-300 ease-soft hover:-translate-y-1 hover:shadow-(--d-shadow)">
+            <span class="flex gap-0.5 text-(--d-highlight)" aria-label="5 out of 5 stars" role="img">
+              {[1, 2, 3, 4, 5].map(() => (
+                <DemoIcon name="star" size={18} />
+              ))}
+            </span>
+            <blockquote class="text-[16px]">“{r.quote}”</blockquote>
+            <span class="mt-auto flex flex-col text-[14px]">
+              <span class="font-bold">{r.name}</span>
+              <span class="text-(--d-muted)">{r.detail}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mx-auto flex max-w-[640px] items-center gap-2 text-center text-[14px] text-(--d-muted)">
+      <DemoIcon name="sparkle" size={16} class="shrink-0" />
+      {section.note}
+    </p>
+  </div>
+</section>

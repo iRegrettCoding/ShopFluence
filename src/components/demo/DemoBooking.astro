@@ -1,0 +1,135 @@
+---
+import type { BookingSection } from '../../data/demos/types';
+import DemoHeading from './DemoHeading.astro';
+import DemoIcon from './DemoIcon.astro';
+
+interface Props {
+  section: BookingSection;
+}
+const { section } = Astro.props;
+
+// The next 6 days. Labels after "Tomorrow" are filled in by the browser,
+// so they always match the visitor's real week.
+const days = ['Today', 'Tomorrow', 'Day 3', 'Day 4', 'Day 5', 'Day 6'];
+const firstFree = section.times.findIndex((t) => !t.taken);
+
+const chip =
+  'flex cursor-pointer items-center justify-center rounded-(--d-btn-radius) border border-(--d-line) bg-(--d-surface) px-2 py-2.5 text-[14px] font-semibold transition-colors hover:border-(--d-highlight) has-checked:border-(--d-accent) has-checked:bg-(--d-accent) has-checked:text-(--d-accent-ink) has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-(--d-highlight) has-disabled:cursor-not-allowed has-disabled:text-(--d-muted) has-disabled:line-through has-disabled:opacity-50 has-disabled:hover:border-(--d-line)';
+---
+
+<section id={section.id} class="bg-(--d-soft) py-20 md:py-24" aria-labelledby={`${section.id}-title`}>
+  <div class="mx-auto grid max-w-[1200px] items-start gap-12 px-5 md:grid-cols-[1fr_1.15fr]">
+    <div class="flex flex-col gap-6">
+      <DemoHeading id={section.id} eyebrow={section.eyebrow} title={section.title} intro={section.text} />
+      <ul class="flex flex-col gap-3 text-[15px]" data-reveal-stagger>
+        <li class="flex items-center gap-3">
+          <span class="text-(--d-highlight)"><DemoIcon name="calendar" /></span> Choose a service, day and time
+        </li>
+        <li class="flex items-center gap-3">
+          <span class="text-(--d-highlight)"><DemoIcon name="whatsapp" /></span> Get a confirmation on WhatsApp
+        </li>
+        <li class="flex items-center gap-3">
+          <span class="text-(--d-highlight)"><DemoIcon name="clock" /></span> Free to change up to 4 hours before
+        </li>
+      </ul>
+    </div>
+
+    <form
+      class="flex flex-col gap-6 rounded-(--d-radius) border border-(--d-line) bg-(--d-surface) p-6 shadow-(--d-shadow) md:p-8"
+      data-booking
+      data-toast={section.toast}
+      data-reveal
+    >
+      <div class="flex flex-col gap-2">
+        <label for="booking-service" class="text-[14px] font-semibold">Service</label>
+        <select
+          id="booking-service"
+          name="service"
+          class="rounded-(--d-btn-radius) border border-(--d-line) bg-(--d-surface) px-3.5 py-3 text-[16px] focus:border-(--d-accent) focus:outline-hidden"
+        >
+          {section.services.map((s) => <option>{s}</option>)}
+        </select>
+      </div>
+
+      <fieldset class="flex flex-col gap-2">
+        <legend class="mb-2 text-[14px] font-semibold">Day</legend>
+        <div class="grid grid-cols-3 gap-2 sm:grid-cols-6">
+          {
+            days.map((d, i) => (
+              <label class={chip}>
+                <input type="radio" name="day" value={d} data-offset={i} class="sr-only" checked={i === 0} />
+                <span>{d}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <fieldset class="flex flex-col gap-2">
+        <legend class="mb-2 text-[14px] font-semibold">Time</legend>
+        <div class="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          {
+            section.times.map((t, i) => (
+              <label class={chip}>
+                <input
+                  type="radio"
+                  name="time"
+                  value={t.time}
+                  class="sr-only"
+                  disabled={t.taken}
+                  checked={i === firstFree}
+                />
+                <span>{t.time}</span>
+                {t.taken && <span class="sr-only"> (booked)</span>}
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <button
+        type="submit"
+        class="btn btn-shine inline-flex cursor-pointer items-center justify-center gap-2 rounded-(--d-btn-radius) bg-(--d-accent) px-5.5 py-4 text-[16px] font-semibold text-(--d-accent-ink) hover:shadow-[0_12px_28px_rgb(0_0_0/0.2)]"
+      >
+        <DemoIcon name="calendar" />
+        <span>Book <span data-summary>now</span></span>
+      </button>
+    </form>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-booking]').forEach((form) => {
+    // Real weekday names for "Day 3" onwards (e.g. "Thu")
+    const fmt = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
+    form.querySelectorAll<HTMLInputElement>('input[data-offset]').forEach((input) => {
+      const offset = Number(input.dataset.offset);
+      if (offset < 2) return;
+      const date = new Date();
+      date.setDate(date.getDate() + offset);
+      const name = fmt.format(date);
+      input.value = name;
+      const text = input.nextElementSibling;
+      if (text) text.textContent = name;
+    });
+
+    const summary = form.querySelector('[data-summary]');
+    const value = (name: string) =>
+      (form.elements.namedItem(name) as RadioNodeList | HTMLSelectElement | null)?.value ?? '';
+
+    const update = () => {
+      if (summary) summary.textContent = `${value('day').toLowerCase() === 'today' ? 'today' : value('day')} at ${value('time')}`;
+    };
+    form.addEventListener('change', update);
+    update();
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const message = (form.dataset.toast ?? '')
+        .replace('{service}', value('service'))
+        .replace('{day}', value('day'))
+        .replace('{time}', value('time'));
+      document.dispatchEvent(new CustomEvent('demo:toast', { detail: message }));
+    });
+  });
+</script>

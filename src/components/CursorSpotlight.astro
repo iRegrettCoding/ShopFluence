@@ -1,0 +1,69 @@
+---
+/**
+ * A soft blue glow that trails the mouse pointer (inspired by numen.si).
+ *
+ * The glow is painted into the background of sections marked `spot-surface`
+ * (see global.css), so it only lights the base page surface and stays behind
+ * cards, buttons, mockups and the header.
+ *
+ * Only runs on devices with a real pointer, and never for visitors who ask
+ * for reduced motion.
+ */
+---
+
+<script>
+  const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const surfaces = [...document.querySelectorAll<HTMLElement>('.spot-surface')];
+
+  if (canHover && !reduceMotion && surfaces.length) {
+    const root = document.documentElement;
+
+    // Each surface needs to know where it starts on the page.
+    const measure = () => {
+      const scroll = scrollY;
+      for (const el of surfaces) {
+        el.style.setProperty('--spot-top', `${el.getBoundingClientRect().top + scroll}px`);
+      }
+    };
+    measure();
+    new ResizeObserver(measure).observe(document.body);
+
+    let x = innerWidth / 2;
+    let y = innerHeight / 2;
+    let targetX = x;
+    let targetY = y;
+    let frame = 0;
+
+    const paint = () => {
+      root.style.setProperty('--spot-x', `${x}px`);
+      root.style.setProperty('--spot-py', `${y + scrollY}px`);
+    };
+
+    const tick = () => {
+      // Ease towards the pointer so the glow trails slightly behind it.
+      x += (targetX - x) * 0.15;
+      y += (targetY - y) * 0.15;
+      paint();
+      frame = Math.abs(targetX - x) + Math.abs(targetY - y) > 0.5 ? requestAnimationFrame(tick) : 0;
+    };
+
+    addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType !== 'mouse') return;
+        targetX = e.clientX;
+        targetY = e.clientY;
+        root.style.setProperty('--spot-on', '1');
+        if (!frame) frame = requestAnimationFrame(tick);
+      },
+      { passive: true },
+    );
+
+    // The pointer stays still on screen while the page scrolls under it.
+    addEventListener('scroll', paint, { passive: true });
+
+    // Fade out when the pointer leaves the window.
+    root.addEventListener('pointerleave', () => root.style.setProperty('--spot-on', '0'));
+  }
+</script>

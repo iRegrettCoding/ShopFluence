@@ -1,0 +1,74 @@
+---
+import { site } from '../data/site';
+import Check from './icons/Check.astro';
+
+const neverList = [
+  { title: 'No fake reviews', text: 'Only real reviews from real customers — never invented ones.' },
+  {
+    title: 'No stock photos passed off as your shop',
+    text: "Customers should see what they'll actually find when they walk in.",
+  },
+  { title: 'No "guaranteed sales" promises', text: 'A good website helps. Nobody can honestly promise you numbers.' },
+  { title: 'No hidden charges', text: 'The price we agree is the price you pay. Nothing added later.' },
+  { title: "No claims we can't prove", text: "If we can't show proof of a result, we won't say it." },
+];
+---
+
+<section id="promise" class="spot-surface" aria-labelledby="promise-title">
+  <div class="page-container flex flex-wrap items-start gap-14 py-24">
+    <div class="min-w-0 flex-[1_1_340px]" data-reveal>
+      <div class="eyebrow text-brand-ink">Our promise</div>
+      <h2 id="promise-title" class="section-title mt-2">Lines we never cross</h2>
+      <p class="mt-4 text-[17px] text-slate-600">
+        We're a small, founder-run studio — and proud of it. Before you ever speak to us, here's exactly where we
+        stand.
+      </p>
+    </div>
+
+    <div
+      class="min-w-0 flex-[1_1_600px] rounded-[20px] border border-slate-200 bg-surface px-9 pt-3 pb-8 shadow-[0_20px_50px_rgba(15,23,42,0.06)]"
+    >
+      <div class="mb-5.5 h-1 w-24 rounded-[2px] bg-brand"></div>
+      <ul data-reveal-stagger>
+        {
+          neverList.map((item, i) => (
+            <li class:list={['group flex items-start gap-4.5', i === 0 ? 'pt-1.5 pb-5' : 'border-t border-slate-200 py-5']}>
+              <span class="flex size-[38px] shrink-0 items-center justify-center rounded-[10px] border border-slate-300 transition duration-300 ease-soft group-hover:rotate-90 group-hover:border-red-700/40 group-hover:bg-red-50">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor" class="text-red-700"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </span>
+              <div>
+                <div class="text-[18px] font-bold">{item.title}</div>
+                <div class="text-[15px] text-slate-600">{item.text}</div>
+              </div>
+            </li>
+          ))
+        }
+        <li data-on-dark class="mt-2 flex items-start gap-4.5 rounded-[14px] bg-brand p-5 text-white transition duration-300 ease-soft hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(37,99,235,0.35)]">
+          <span class="flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-white">
+            <Check strokeWidth={3} />
+          </span>
+          <div>
+            <div class="text-[20px] font-extrabold">No payment until you like it</div>
+            <div class="text-[15px] text-blue-50">
+              We build your demo first. You pay only after you've seen it and said yes.
+            </div>
+          </div>
+        </li>
+      </ul>
+      <p class="mt-5.5 text-slate-600 italic">
+        — {site.founderNames} · Founders, {site.name} · {site.city}
+      </p>
+    </div>
+  </div>
+</section>

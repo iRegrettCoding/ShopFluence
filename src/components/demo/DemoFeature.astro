@@ -1,0 +1,47 @@
+---
+import { tileBg, type FeatureSection } from '../../data/demos/types';
+import DemoButton from './DemoButton.astro';
+import DemoHeading from './DemoHeading.astro';
+
+interface Props {
+  section: FeatureSection;
+}
+const { section } = Astro.props;
+---
+
+<section id={section.id} class="bg-(--d-soft) py-20 md:py-24" aria-labelledby={`${section.id}-title`}>
+  <div class="mx-auto grid max-w-[1200px] items-center gap-12 px-5 md:grid-cols-2">
+    <div class="grid h-[280px] grid-cols-[1.3fr_1fr] grid-rows-2 gap-3 md:h-[400px]" aria-hidden="true" data-reveal>
+      {
+        section.tiles.slice(0, 3).map((tile, i) => (
+          <div class:list={['group relative overflow-hidden rounded-(--d-radius)', i === 0 && 'row-span-2']}>
+            <div
+              class="absolute inset-0 transition-transform duration-700 ease-soft group-hover:scale-[1.04]"
+              style={`background: ${tileBg(tile.colors)}`}
+            />
+            <span class="absolute bottom-3 left-3 rounded-full bg-(--d-surface)/85 px-3 py-1 text-[12px] font-semibold backdrop-blur-sm">
+              {tile.label}
+            </span>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="flex flex-col gap-6">
+      <DemoHeading id={section.id} eyebrow={section.eyebrow} title={section.title} intro={section.text} />
+      <ol class="flex flex-col gap-3" data-reveal-stagger>
+        {
+          section.steps.map((step, i) => (
+            <li class="flex items-center gap-4 rounded-(--d-btn-radius) bg-(--d-surface) px-4 py-3.5">
+              <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-(--d-accent) font-display font-bold text-(--d-accent-ink)">
+                {i + 1}
+              </span>
+              <span class="font-medium">{step}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <div data-reveal><DemoButton action={section.action} /></div>
+    </div>
+  </div>
+</section>

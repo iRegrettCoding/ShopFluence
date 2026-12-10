@@ -1,0 +1,36 @@
+---
+import { tileBg, type GallerySection } from '../../data/demos/types';
+import DemoHeading from './DemoHeading.astro';
+import DemoIcon from './DemoIcon.astro';
+
+interface Props {
+  section: GallerySection;
+}
+const { section } = Astro.props;
+---
+
+<section id={section.id} class="py-20 md:py-24" aria-labelledby={`${section.id}-title`}>
+  <div class="mx-auto flex max-w-[1200px] flex-col gap-10 px-5">
+    <DemoHeading id={section.id} eyebrow={section.eyebrow} title={section.title} />
+    <ul class="grid auto-rows-[150px] grid-cols-2 gap-3 md:auto-rows-[200px] md:grid-cols-4" data-reveal-stagger>
+      {
+        section.tiles.map((tile, i) => (
+          <li class:list={['group relative overflow-hidden rounded-(--d-radius)', i === 0 && 'col-span-2 row-span-2']}>
+            <div
+              class="absolute inset-0 transition-transform duration-700 ease-soft group-hover:scale-[1.05]"
+              style={`background: ${tileBg(tile.colors)}`}
+              aria-hidden="true"
+            />
+            <span class="absolute bottom-3 left-3 rounded-full bg-(--d-surface)/85 px-3 py-1 text-[12px] font-semibold backdrop-blur-sm">
+              {tile.label}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="flex items-center gap-2 text-[14px] text-(--d-muted)">
+      <DemoIcon name="sparkle" size={16} />
+      {section.note}
+    </p>
+  </div>
+</section>

@@ -1,0 +1,161 @@
+---
+import { site } from '../data/site';
+import BrandLogo from './icons/BrandLogo.astro';
+
+const links = [
+  { href: '#work', label: 'Work' },
+  { href: '#process', label: 'How it works' },
+  { href: '#pricing', label: 'Pricing' },
+  { href: '#promise', label: 'Our promise' },
+  { href: '#about', label: 'About us' },
+  { href: '#faq', label: 'FAQ' },
+];
+---
+
+<!--
+  Sticky header. At the top of the page it's solid white, as in the design.
+  Once the page scrolls (data-scrolled), it becomes frosted glass: translucent
+  white with a background blur, so content sliding underneath is softly blurred.
+  Browsers without backdrop-filter get a near-solid white instead.
+-->
+<header
+  id="site-header"
+  class="group/header sticky top-0 z-30 border-b border-slate-200 bg-surface transition-[background-color,box-shadow,border-color] duration-300 ease-soft data-scrolled:border-slate-200/70 data-scrolled:bg-surface/95 data-scrolled:shadow-[0_8px_30px_rgba(15,23,42,0.08)] data-scrolled:supports-[backdrop-filter:blur(1px)]:bg-surface/55 data-scrolled:supports-[backdrop-filter:blur(1px)]:backdrop-blur-[18px] data-scrolled:supports-[backdrop-filter:blur(1px)]:backdrop-saturate-[1.8]"
+>
+  <nav
+    aria-label="Main"
+    class="page-container flex items-center justify-between gap-2 py-4 md:flex-wrap md:gap-4"
+  >
+    <a
+      href="#top"
+      class="group flex shrink-0 items-center gap-2 whitespace-nowrap font-display text-[16px] font-bold text-ink hover:text-ink md:gap-2.5 md:text-[20px]"
+    >
+      <BrandLogo
+        class="size-8 shrink-0 transition-transform duration-300 ease-soft group-hover:scale-105 group-hover:-rotate-6 md:size-9"
+      />
+      <span class="flex flex-col leading-[1.1]">
+        <span>{site.nameParts[0]}<span class="text-brand-ink">{site.nameParts[1]}</span></span>
+        <span
+          class="hidden font-sans text-[12px] font-medium tracking-[0.12em] text-slate-500 transition-colors duration-300 group-data-scrolled/header:text-ink md:inline"
+        >
+          {site.tagline.toUpperCase()}
+        </span>
+      </span>
+    </a>
+
+    <div class="flex items-center gap-2 md:gap-7">
+      <div class="hidden flex-wrap items-center gap-7 text-[15px] font-medium md:flex">
+        {
+          links.map((l) => (
+            <a
+              href={l.href}
+              class="link-underline text-slate-700 group-data-scrolled/header:not-hover:text-ink"
+            >
+              {l.label}
+            </a>
+          ))
+        }
+      </div>
+      <div class="flex items-center gap-2 md:gap-3">
+        <!-- Light / dark mode toggle -->
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-pressed="false"
+          aria-label="Dark mode"
+          title="Switch to dark mode"
+          class="btn flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-300 bg-surface text-ink hover:border-brand-ink hover:text-brand-ink md:size-11"
+        >
+          <!-- Moon (shown in light mode) -->
+          <svg
+            class="size-5 transition-transform duration-500 ease-soft dark:hidden"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg
+          >
+          <!-- Sun (shown in dark mode) -->
+          <svg
+            class="hidden size-5 dark:block"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            ><circle cx="12" cy="12" r="4"></circle><path
+              d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+            ></path></svg
+          >
+        </button>
+        <a
+          href="#contact"
+          class="btn btn-shine btn-glow whitespace-nowrap rounded-[10px] bg-brand px-3 py-2.5 text-[14px] font-semibold text-white hover:text-white md:px-5 md:py-3 md:text-[16px]"
+        >
+          Free demo
+        </a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<script>
+  const header = document.getElementById('site-header');
+
+  if (header) {
+    // Frosted-glass state as soon as anything scrolls under the header.
+    let ticking = false;
+    const update = () => {
+      header.toggleAttribute('data-scrolled', scrollY > 2);
+      ticking = false;
+    };
+    addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true },
+    );
+    update();
+
+    // Tell the page how tall the header is, so "#section" links land just
+    // below it instead of hiding the section title behind it.
+    const setHeight = () =>
+      document.documentElement.style.setProperty('--header-h', `${header.offsetHeight}px`);
+    new ResizeObserver(setHeight).observe(header);
+    setHeight();
+  }
+
+  // Light / dark mode toggle (the starting mode is set in Layout.astro).
+  const toggle = document.getElementById('theme-toggle');
+  const root = document.documentElement;
+  const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+
+  const reflect = () => {
+    const dark = root.dataset.theme === 'dark';
+    toggle?.setAttribute('aria-pressed', String(dark));
+    toggle?.setAttribute('title', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    themeColor?.setAttribute('content', dark ? '#0B1120' : '#2563EB');
+  };
+  reflect();
+
+  toggle?.addEventListener('click', () => {
+    const dark = root.dataset.theme !== 'dark';
+    // Fade colours smoothly for a moment, then go back to normal transitions.
+    root.classList.add('theme-switching');
+    if (dark) root.dataset.theme = 'dark';
+    else delete root.dataset.theme;
+    try {
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+    } catch {}
+    reflect();
+    setTimeout(() => root.classList.remove('theme-switching'), 400);
+  });
+</script>

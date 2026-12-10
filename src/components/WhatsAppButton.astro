@@ -1,0 +1,28 @@
+---
+import { site } from '../data/site';
+
+// Opens WhatsApp when a number is set in site.ts; otherwise scrolls to the contact form.
+const external = site.whatsappUrl.startsWith('http');
+---
+
+<a
+  href={site.whatsappUrl}
+  aria-label="Chat with us on WhatsApp"
+  {...external ? { target: '_blank', rel: 'noopener' } : {}}
+  class="btn fixed right-5 bottom-5 z-50 flex items-center gap-2.5 rounded-full bg-whatsapp px-4.5 py-3.5 font-bold text-navy shadow-[0_12px_30px_rgba(15,23,42,0.25)] hover:text-navy hover:shadow-[0_16px_36px_rgba(37,211,102,0.45)]"
+>
+  <svg
+    width="22"
+    height="22"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="#0F172A"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    ><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"></path><path
+      d="M9 9.5c.3 2.2 2.3 4.2 4.5 4.5l1.2-1.2 2 1-.6 1.7c-3.6.4-8.2-4.2-7.8-7.8L10 7.3l1 2z"></path></svg
+  >
+  <span class="hidden md:inline">Chat on WhatsApp</span>
+</a>

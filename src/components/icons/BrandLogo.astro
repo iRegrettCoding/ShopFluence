@@ -1,0 +1,39 @@
+---
+/**
+ * The ShopFluence logo mark: a shopping bag with a rising arrow, on a blue
+ * tile. Same drawing as public/favicon.svg (keep the two in sync).
+ * Decorative: the studio name always sits next to it as text.
+ */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+
+// Each copy on the page needs its own gradient id.
+const id = `sf-tile-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<svg class={className} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id={id} x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2E93FF"></stop>
+      <stop offset=".5" stop-color="#0B66EE"></stop>
+      <stop offset="1" stop-color="#003BBF"></stop>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="10" fill={`url(#${id})`}></rect>
+  <!-- Handle -->
+  <path
+    fill="none"
+    stroke="#fff"
+    stroke-width="2.6"
+    stroke-linecap="round"
+    d="M25.3 21V18.6A7.2 7.2 0 0 1 39.7 17.4V19.3"></path>
+  <!-- Bag -->
+  <path fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round" d="M18.6 23.2 45.6 19.9 53.1 47.4 13.6 52.1z"
+  ></path>
+  <!-- Rising arrow, cut out of the bag -->
+  <path
+    fill={`url(#${id})`}
+    d="M7.5 50.4C17 48 28 42.5 37.3 33.1L34.4 30.5 46.9 26.2 46.4 40 43.2 36.8C34 47.5 21 52.3 7.5 50.4z"></path>
+</svg>

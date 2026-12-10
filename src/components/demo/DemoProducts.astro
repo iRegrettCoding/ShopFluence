@@ -1,0 +1,89 @@
+---
+import { tileBg, type ProductsSection } from '../../data/demos/types';
+import DemoHeading from './DemoHeading.astro';
+import DemoIcon from './DemoIcon.astro';
+
+interface Props {
+  section: ProductsSection;
+}
+const { section } = Astro.props;
+---
+
+<section id={section.id} class="py-20 md:py-24" aria-labelledby={`${section.id}-title`}>
+  <div class="mx-auto flex max-w-[1200px] flex-col gap-10 px-5">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <DemoHeading id={section.id} eyebrow={section.eyebrow} title={section.title} intro={section.intro} />
+      <!-- Category filter -->
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by category" data-filter-buttons>
+        {
+          section.categories.map((c, i) => (
+            <button
+              type="button"
+              data-filter={c}
+              aria-pressed={i === 0 ? 'true' : 'false'}
+              class="cursor-pointer rounded-full border border-(--d-line) px-4 py-2 text-[14px] font-semibold text-(--d-muted) transition-colors hover:text-(--d-ink) aria-pressed:border-(--d-accent) aria-pressed:bg-(--d-accent) aria-pressed:text-(--d-accent-ink)"
+            >
+              {c}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <ul class="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-6" data-products>
+      {
+        section.items.map((p) => (
+          <li class="group flex flex-col gap-3" data-category={p.category}>
+            <div class="relative aspect-[3/4] overflow-hidden rounded-(--d-radius)" aria-hidden="true">
+              <div
+                class="absolute inset-0 transition-transform duration-700 ease-soft group-hover:scale-[1.05]"
+                style={`background: ${tileBg(p.colors)}`}
+              />
+              {p.tag && (
+                <span class="absolute top-3 left-3 rounded-full bg-(--d-accent) px-2.5 py-1 text-[11px] font-bold tracking-[0.06em] text-(--d-accent-ink) uppercase">
+                  {p.tag}
+                </span>
+              )}
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <h3 class="text-[17px] leading-snug">{p.name}</h3>
+              <span class="flex items-baseline justify-between gap-2 text-[14px] text-(--d-muted)">
+                <span class="text-[16px] font-bold text-(--d-highlight)">{p.price}</span>
+                {p.sizes && <span>{p.sizes}</span>}
+              </span>
+            </div>
+            <button
+              type="button"
+              data-demo-toast={section.askToast.replace('{item}', p.name)}
+              class="btn inline-flex cursor-pointer items-center justify-center gap-2 rounded-(--d-btn-radius) border border-(--d-line) px-3 py-2.5 text-[13px] font-semibold hover:border-(--d-highlight) hover:text-(--d-highlight)"
+            >
+              <DemoIcon name="whatsapp" size={16} />
+              {section.askLabel}
+              <span class="sr-only">: {p.name}</span>
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<script>
+  // Show only the products in the chosen category.
+  document.querySelectorAll<HTMLElement>('[data-filter-buttons]').forEach((group) => {
+    const list = group.closest('section')?.querySelector('[data-products]');
+    if (!list) return;
+    const buttons = [...group.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const all = buttons[0]?.dataset.filter;
+
+    group.addEventListener('click', (e) => {
+      const btn = (e.target as Element).closest<HTMLButtonElement>('[data-filter]');
+      if (!btn) return;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      const choice = btn.dataset.filter;
+      list.querySelectorAll<HTMLElement>('[data-category]').forEach((item) => {
+        item.hidden = choice !== all && item.dataset.category !== choice;
+      });
+    });
+  });
+</script>

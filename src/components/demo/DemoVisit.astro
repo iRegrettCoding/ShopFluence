@@ -1,0 +1,77 @@
+---
+import type { DemoSite } from '../../data/demos/types';
+import DemoButton from './DemoButton.astro';
+import DemoHeading from './DemoHeading.astro';
+import DemoIcon from './DemoIcon.astro';
+
+interface Props {
+  demo: DemoSite;
+}
+const { demo } = Astro.props;
+const { visit } = demo;
+---
+
+<section id="visit" class="bg-(--d-surface) py-20 md:py-24" aria-labelledby="visit-title">
+  <div class="mx-auto grid max-w-[1200px] items-center gap-12 px-5 md:grid-cols-2">
+    <div class="flex flex-col gap-7">
+      <DemoHeading id="visit" eyebrow="Visit us" title={visit.title} />
+      <div class="flex items-start gap-3 text-[17px]" data-reveal>
+        <span class="mt-0.5 text-(--d-highlight)"><DemoIcon name="pin" /></span>
+        <address class="not-italic">
+          {visit.address.map((line) => <span class="block">{line}</span>)}
+        </address>
+      </div>
+      <dl class="flex max-w-[420px] flex-col" data-reveal>
+        {
+          visit.hours.map(([day, time]) => (
+            <div class="flex justify-between gap-4 border-b border-(--d-line) py-2.5">
+              <dt class="text-(--d-muted)">{day}</dt>
+              <dd class="font-semibold">{time}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="text-[15px] text-(--d-muted)" data-reveal>{visit.note}</p>
+      <div class="flex flex-wrap gap-3" data-reveal>
+        <DemoButton
+          action={{
+            label: 'Get directions',
+            icon: 'pin',
+            toast: 'On your real site, this opens Google Maps with directions to your shop.',
+          }}
+        />
+        <DemoButton
+          variant="secondary"
+          action={{
+            label: 'Call us',
+            icon: 'phone',
+            toast: 'On your real site, this calls your shop with one tap.',
+          }}
+        />
+      </div>
+    </div>
+
+    <!-- Stylised map (a real site embeds Google Maps here) -->
+    <div
+      class="relative h-[320px] overflow-hidden rounded-(--d-radius) border border-(--d-line) bg-(--d-soft) md:h-[440px]"
+      style="background-image:
+        linear-gradient(90deg, transparent 46%, var(--d-surface) 46%, var(--d-surface) 52%, transparent 52%),
+        linear-gradient(0deg, transparent 40%, var(--d-surface) 40%, var(--d-surface) 45%, transparent 45%),
+        linear-gradient(25deg, transparent 70%, var(--d-surface) 70%, var(--d-surface) 72.5%, transparent 72.5%),
+        linear-gradient(115deg, transparent 18%, var(--d-surface) 18%, var(--d-surface) 20%, transparent 20%);"
+      aria-hidden="true"
+      data-reveal
+    >
+      <span class="absolute top-[42%] left-[49%] flex -translate-1/2 flex-col items-center">
+        <span
+          class="rounded-full bg-(--d-surface) px-3.5 py-2 text-[14px] font-bold whitespace-nowrap text-(--d-ink) shadow-(--d-shadow)"
+        >
+          {demo.name}
+        </span>
+        <span class="mt-2 flex size-11 items-center justify-center rounded-full bg-(--d-accent) text-(--d-accent-ink) shadow-(--d-shadow)">
+          <DemoIcon name="pin" size={22} />
+        </span>
+      </span>
+    </div>
+  </div>
+</section>

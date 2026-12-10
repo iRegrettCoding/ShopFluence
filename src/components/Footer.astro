@@ -1,0 +1,15 @@
+---
+import { site } from '../data/site';
+import BrandLogo from './icons/BrandLogo.astro';
+---
+
+<footer data-on-dark class="bg-navy text-slate-300">
+  <div class="page-container flex flex-wrap items-center justify-between gap-4 py-9 text-[14px]">
+    <span class="flex items-center gap-2.5 font-display text-[17px] font-bold text-white">
+      <BrandLogo class="size-8 shrink-0" />
+      <span>{site.nameParts[0]}<span class="text-[#7CB2FF]">{site.nameParts[1]}</span></span>
+    </span>
+    <span>We build websites for local businesses · {site.location}</span>
+    <span>© {site.year} {site.name}</span>
+  </div>
+</footer>

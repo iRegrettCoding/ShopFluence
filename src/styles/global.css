@@ -1,0 +1,444 @@
+@import 'tailwindcss';
+
+/*
+  Design tokens. Tailwind v4's default palette is defined in OKLCH, which is
+  very close to — but not exactly — the hex values in the approved design.
+  We pin the exact hex values here so colours match index.html 1:1.
+*/
+@theme {
+  /* Fonts (self-hosted via @fontsource, imported in Layout.astro) */
+  --font-sans: 'Inter Variable', Inter, system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Space Grotesk', Inter, sans-serif;
+
+  /* The design's single mobile breakpoint: styles below 761px are "phone". */
+  --breakpoint-md: 47.5625rem; /* 761px */
+
+  /* Brand colours (must keep) */
+  --color-brand: #2563eb; /* main blue */
+  --color-navy: #0f172a; /* navy */
+  --color-stamp: #15803d; /* green: "$0 until you like it" stamp + ticks */
+  --color-whatsapp: #25d366;
+
+  /* Exact slate / blue / red shades used in the design */
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+
+  --color-blue-50: #eff6ff;
+  --color-blue-100: #dbeafe;
+  --color-blue-300: #93c5fd;
+  --color-blue-600: #2563eb;
+  --color-blue-700: #1d4ed8;
+  --color-blue-900: #1e3a8a;
+
+  --color-red-700: #b91c1c;
+
+  /* Theme-aware colours (light values here; dark values further down) */
+  --color-surface: #ffffff; /* page + card background ("white") */
+  --color-ink: #0f172a; /* main text ("navy") */
+  --color-brand-ink: #2563eb; /* blue text & links (brand blue in light mode) */
+
+  /* Motion: one soft "settle" curve used by every hover and reveal (→ ease-soft utility) */
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* =========================================================================
+   Dark mode (home page only: Layout.astro sets data-theme="dark" on <html>,
+   from the visitor's saved choice or their device setting).
+   Most colours switch by swapping the colour variables below, so the same
+   classes work in both modes. `dark:` is for the few one-off tweaks.
+   ========================================================================= */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --color-surface: #0b1120;
+  --color-ink: #e8edf5;
+  --color-brand-ink: #7cb2ff;
+  --color-navy: #111c33; /* navy sections stay dark, a shade lighter than the page */
+
+  /* Slate greys flip: light backgrounds become dark, dark text becomes light */
+  --color-slate-50: #111a2c;
+  --color-slate-100: #0f1729;
+  --color-slate-200: #1f2a3e;
+  --color-slate-300: #2c3a52;
+  --color-slate-400: #475569;
+  --color-slate-500: #94a3b8;
+  --color-slate-600: #aab6c8;
+  --color-slate-700: #c7d1df;
+  --color-slate-800: #e2e8f0;
+  --color-slate-900: #f1f5f9;
+
+  /* Blue tints and links */
+  --color-blue-50: #13213f;
+  --color-blue-100: #172a4f;
+  --color-blue-700: #8fbcff;
+  --color-blue-900: #c6dcff;
+
+  /* Red (the ✕ marks in "Our promise") */
+  --color-red-50: #2a1418;
+  --color-red-700: #f87171;
+}
+
+/* Sections that are blue or navy in both modes keep the original palette,
+   so their light text stays light. */
+html[data-theme='dark'] [data-on-dark] {
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-blue-50: #eff6ff;
+  --color-blue-100: #dbeafe;
+}
+
+/* Smooth colour change when the toggle is pressed (class added briefly) */
+html.theme-switching,
+html.theme-switching * {
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease,
+    fill 0.35s ease !important;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* Keep "#section" jumps clear of the sticky header (height set by Header.astro) */
+    scroll-padding-top: var(--header-h, 82px);
+  }
+  body {
+    margin: 0;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+  }
+  a {
+    color: var(--color-blue-700);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--color-blue-900);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    /* Tailwind's reset removes the browser's default bold; the design relies on it. */
+    font-weight: 700;
+  }
+
+  /* Clear focus ring for keyboard users; white where the background is blue */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-ink);
+    outline-offset: 3px;
+  }
+  [data-on-dark] :focus-visible {
+    outline-color: #fff;
+  }
+
+  /* Demo websites (/demos/): links take the demo's own colours */
+  [data-demo] a,
+  [data-demo] a:hover {
+    color: inherit;
+  }
+  [data-demo] :focus-visible {
+    outline-color: var(--d-highlight);
+  }
+  [data-demo] [data-on-dark] :focus-visible {
+    outline-color: #fff;
+  }
+  /* Demo captured for the home-page mockups (?embed, see
+     scripts/capture-mockups.mjs): a still page, no scrollbar, no motion. */
+  html[data-embed] {
+    scroll-behavior: auto;
+    scrollbar-width: none;
+  }
+  html[data-embed]::-webkit-scrollbar {
+    display: none;
+  }
+  html[data-embed] *,
+  html[data-embed] *::before,
+  html[data-embed] *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  /* Astro's dev toolbar (dev server only) */
+  html[data-embed] astro-dev-toolbar {
+    display: none !important;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/* =========================================================================
+   Motion & hover effects
+   - Hover effects only apply on devices with a real pointer (no sticky
+     hover on phones).
+   - Everything that moves is switched off for prefers-reduced-motion.
+   - Hovers use the `translate` property and reveals use `transform`, so the
+     two never fight each other (and neither touches Tailwind's `rotate`).
+   ========================================================================= */
+
+/* Buttons: lift on hover, settle on press */
+@utility btn {
+  transition:
+    translate 0.2s var(--ease-soft),
+    box-shadow 0.2s var(--ease-soft),
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+  @media (hover: hover) {
+    &:hover {
+      translate: 0 -2px;
+    }
+  }
+  &:active {
+    translate: 0 0;
+    transition-duration: 0.05s;
+  }
+}
+
+/* Light sweeping across a solid button, like numen.si's primary buttons */
+@utility btn-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(120deg, transparent 30%, rgb(255 255 255 / 0.35), transparent 70%);
+    translate: -100% 0;
+    transition: translate 0.6s var(--ease-soft);
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    &:hover::after {
+      translate: 100% 0;
+    }
+  }
+}
+
+/* Blue glow under a blue button */
+@utility btn-glow {
+  @media (hover: hover) {
+    &:hover {
+      box-shadow: 0 12px 30px rgb(37 99 235 / 0.35);
+    }
+  }
+}
+
+/* Outline button: border and text turn blue */
+@utility btn-outline {
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--color-brand-ink);
+      color: var(--color-brand-ink);
+      box-shadow: 0 10px 24px rgb(15 23 42 / 0.08);
+    }
+  }
+}
+
+/* Cards: lift, accent border, deeper shadow */
+@utility card-lift {
+  transition:
+    translate 0.25s var(--ease-soft),
+    box-shadow 0.25s var(--ease-soft),
+    border-color 0.25s,
+    background-color 0.25s;
+  @media (hover: hover) {
+    &:hover {
+      translate: 0 -3px;
+      border-color: rgb(37 99 235 / 0.45);
+      box-shadow: 0 18px 40px rgb(15 23 42 / 0.1);
+    }
+  }
+}
+
+/* Nav / text links: underline grows from the left */
+@utility link-underline {
+  position: relative;
+  transition: color 0.15s;
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-brand-ink);
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale 0.25s var(--ease-soft);
+  }
+  @media (hover: hover) {
+    &:hover {
+      color: var(--color-brand-ink);
+    }
+    &:hover::after {
+      scale: 1 1;
+    }
+  }
+  &:focus-visible::after {
+    scale: 1 1;
+  }
+}
+
+/* --- Pointer spotlight ----------------------------------------------------
+   Painted as part of a section's own background, so it only lights the
+   base page surface: cards, buttons, mockups and the header (anything with
+   its own background) sit on top of it and stay untouched.
+   CursorSpotlight.astro sets on <html>:
+     --spot-x   pointer x (px, viewport = page, sections are full width)
+     --spot-py  pointer y in page coordinates (px)
+     --spot-on  0 → 1 fade
+   and on each surface --spot-top (its distance from the top of the page). */
+@property --spot-on {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+html {
+  transition: --spot-on 0.5s ease;
+}
+
+@utility spot-surface {
+  background-image:
+    radial-gradient(
+      circle 452px at var(--spot-x, -999px) calc(var(--spot-py, -999px) - var(--spot-top, 0px)),
+      rgb(37 99 235 / calc(0.17 * var(--spot-on))),
+      rgb(37 99 235 / calc(0.07 * var(--spot-on))) 32%,
+      rgb(37 99 235 / calc(0.02 * var(--spot-on))) 50%,
+      transparent 64%
+    ),
+    var(--extra-bg, linear-gradient(transparent, transparent));
+}
+
+/* --- Hero mockups -----------------------------------------------------------
+   Pictures of the demo pages. Hovering a mockup ([data-mock]) slides the
+   picture up by --mock-shift (a % of its height), like scrolling the site. */
+.mock-page {
+  transition: translate 0.9s var(--ease-soft);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-mock]:hover .mock-page {
+    translate: 0 calc(var(--mock-shift, 0%) * -1);
+    transition: translate 3.2s cubic-bezier(0.45, 0, 0.25, 1) 0.15s;
+  }
+}
+
+/* --- Keyframes ----------------------------------------------------------- */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes stamp-pop {
+  0% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  70% {
+    opacity: 1;
+    scale: 1.08;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+/* Hero: plays once on page load (pure CSS, no JavaScript needed).
+   Set the stagger per element with style="--d: 120ms". */
+@utility hero-in {
+  animation: rise-in 0.8s var(--ease-soft) var(--d, 0ms) both;
+}
+
+@utility stamp-in {
+  animation: stamp-pop 0.7s var(--ease-soft) var(--d, 0ms) both;
+}
+
+@utility float-slow {
+  animation: float 6s ease-in-out 1s infinite;
+}
+
+/* Scroll reveal (see ScrollReveal.astro). Only hides things once JavaScript
+   has confirmed it's running, so the page never stays blank without it. */
+.has-reveal [data-reveal]:not(.is-in) {
+  opacity: 0;
+}
+.has-reveal [data-reveal].is-in {
+  animation: rise-in 0.7s var(--ease-soft) var(--reveal-delay, 0ms) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .has-reveal [data-reveal]:not(.is-in) {
+    opacity: 1;
+  }
+}
+
+/* Repeated layout pieces from the design */
+@utility page-container {
+  /* content-box: 1200px of content plus 24px padding each side, as in the design */
+  box-sizing: content-box;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+@utility section-title {
+  font-size: clamp(30px, 4.5vw, 42px);
+  line-height: 1.1;
+}
+
+@utility eyebrow {
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}

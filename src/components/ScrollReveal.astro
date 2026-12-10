@@ -1,0 +1,53 @@
+---
+/**
+ * Fades sections up as they scroll into view (inspired by numen.si).
+ *
+ * Usage in any component:
+ *   data-reveal            → this element fades up when it comes into view
+ *   data-reveal-stagger    → each direct child fades up, one after another
+ *
+ * Content is only hidden once this script is running, so the page is never
+ * blank without JavaScript. Reduced-motion visitors see everything at once.
+ */
+---
+
+<script>
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // (data-embed: a demo page being captured as a still picture)
+  const still = document.documentElement.hasAttribute('data-embed');
+
+  if (!reduceMotion && !still && 'IntersectionObserver' in window) {
+    // Give each child of a stagger group its own delay.
+    document.querySelectorAll<HTMLElement>('[data-reveal-stagger]').forEach((group) => {
+      [...group.children].forEach((child, i) => {
+        const el = child as HTMLElement;
+        el.dataset.reveal = '';
+        el.style.setProperty('--reveal-delay', `${Math.min(i * 80, 480)}ms`);
+      });
+    });
+
+    const items = [...document.querySelectorAll<HTMLElement>('[data-reveal]')];
+
+    // Anything already on screen at load stays put (no flash or re-animation).
+    for (const el of items) {
+      const r = el.getBoundingClientRect();
+      if (r.top < innerHeight && r.bottom > 0) el.removeAttribute('data-reveal');
+    }
+
+    document.documentElement.classList.add('has-reveal');
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-in');
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -8% 0px' },
+    );
+
+    document.querySelectorAll('[data-reveal]').forEach((el) => observer.observe(el));
+  }
+</script>

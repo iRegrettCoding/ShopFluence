@@ -1,0 +1,16 @@
+---
+interface Props {
+  id: string;
+  eyebrow: string;
+  title: string;
+  intro?: string;
+  center?: boolean;
+}
+const { id, eyebrow, title, intro, center = false } = Astro.props;
+---
+
+<div class:list={['flex max-w-[680px] flex-col gap-3', center && 'mx-auto items-center text-center']} data-reveal>
+  <span class="text-[13px] font-semibold tracking-[0.14em] text-(--d-highlight) uppercase">{eyebrow}</span>
+  <h2 id={`${id}-title`} class="text-[clamp(30px,4.6vw,44px)] leading-[1.1] tracking-[-0.01em]">{title}</h2>
+  {intro && <p class="text-[17px] text-(--d-muted)">{intro}</p>}
+</div>

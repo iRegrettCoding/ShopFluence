@@ -1,0 +1,29 @@
+---
+import { site } from '../../data/site';
+import type { DemoSite } from '../../data/demos/types';
+import DemoButton from './DemoButton.astro';
+
+interface Props {
+  demo: DemoSite;
+}
+const { demo } = Astro.props;
+---
+
+<footer class="border-t border-(--d-line) pt-10 pb-28">
+  <div class="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-5 text-[14px] text-(--d-muted)">
+    <span class:list={['font-display text-[18px] font-bold text-(--d-ink)', demo.nameClass]}>{demo.name}</span>
+    <span>
+      © {site.year} {demo.name} · Concept demo designed by
+      <a href="/" class="font-semibold text-(--d-ink) underline underline-offset-4">{site.name}</a>
+    </span>
+  </div>
+</footer>
+
+<!-- Floating call to action (icon only on phones) -->
+<DemoButton
+  action={demo.primary}
+  ariaLabel={demo.primary.label}
+  class="fixed right-5 bottom-5 z-50 rounded-full! shadow-[0_12px_30px_rgb(0_0_0/0.28)] in-data-embed:hidden"
+>
+  <span class="max-sm:sr-only">{demo.primary.label}</span>
+</DemoButton>

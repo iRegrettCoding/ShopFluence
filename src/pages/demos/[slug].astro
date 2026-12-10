@@ -1,0 +1,57 @@
+---
+/**
+ * One template for every demo website: /demos/bakery/, /demos/boutique/, ...
+ * Each page is built from a data file in src/data/demos/.
+ */
+import DemoLayout from '../../layouts/DemoLayout.astro';
+import DemoHeader from '../../components/demo/DemoHeader.astro';
+import DemoHero from '../../components/demo/DemoHero.astro';
+import DemoHighlights from '../../components/demo/DemoHighlights.astro';
+import DemoMenu from '../../components/demo/DemoMenu.astro';
+import DemoFeature from '../../components/demo/DemoFeature.astro';
+import DemoProducts from '../../components/demo/DemoProducts.astro';
+import DemoServices from '../../components/demo/DemoServices.astro';
+import DemoBooking from '../../components/demo/DemoBooking.astro';
+import DemoGallery from '../../components/demo/DemoGallery.astro';
+import DemoReviews from '../../components/demo/DemoReviews.astro';
+import DemoVisit from '../../components/demo/DemoVisit.astro';
+import DemoFooter from '../../components/demo/DemoFooter.astro';
+import { demos } from '../../data/demos';
+import type { DemoSite } from '../../data/demos/types';
+
+export function getStaticPaths() {
+  return demos.map((demo) => ({ params: { slug: demo.slug }, props: { demo } }));
+}
+
+const { demo } = Astro.props as { demo: DemoSite };
+---
+
+<DemoLayout demo={demo}>
+  <DemoHeader demo={demo} />
+  <main>
+    <DemoHero demo={demo} />
+    <DemoHighlights demo={demo} />
+    {
+      demo.sections.map((section) => {
+        switch (section.type) {
+          case 'menu':
+            return <DemoMenu section={section} />;
+          case 'feature':
+            return <DemoFeature section={section} />;
+          case 'products':
+            return <DemoProducts section={section} />;
+          case 'services':
+            return <DemoServices section={section} />;
+          case 'booking':
+            return <DemoBooking section={section} />;
+          case 'gallery':
+            return <DemoGallery section={section} />;
+          case 'reviews':
+            return <DemoReviews section={section} />;
+        }
+      })
+    }
+    <DemoVisit demo={demo} />
+  </main>
+  <DemoFooter demo={demo} />
+</DemoLayout>

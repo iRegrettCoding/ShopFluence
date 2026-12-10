@@ -1,0 +1,32 @@
+---
+const steps = [
+  { title: 'We study the business', text: 'We talk with the owner about what they sell and who their customers are.' },
+  { title: 'We design a free demo', text: 'We build a preview first, so the owner sees it before paying anything.' },
+  { title: 'We polish and launch', text: 'We add their photos and changes, connect the domain and go live.' },
+  { title: 'We look after it', text: 'We handle updates, fixes and hosting for as long as the site runs.' },
+];
+---
+
+<section id="process" class="spot-surface" aria-labelledby="process-title">
+  <div class="page-container flex flex-col gap-11 py-24">
+    <div class="max-w-[680px]" data-reveal>
+      <div class="eyebrow text-brand-ink">How it works</div>
+      <h2 id="process-title" class="section-title mt-2">
+        How we take a business from first message to live website
+      </h2>
+    </div>
+    <ol class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-6" data-reveal-stagger>
+      {
+        steps.map((s, i) => (
+          <li class="group flex flex-col gap-2.5 border-t-3 border-brand pt-5">
+            <span class="font-display text-[15px] font-bold text-brand-ink transition-[letter-spacing] duration-300 ease-soft group-hover:tracking-[0.08em]">
+              STEP {i + 1}
+            </span>
+            <h3 class="text-[21px] transition-colors duration-200 group-hover:text-brand-ink">{s.title}</h3>
+            <p class="text-[15px] text-slate-600">{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

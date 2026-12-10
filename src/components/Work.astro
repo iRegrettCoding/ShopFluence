@@ -1,0 +1,120 @@
+---
+import { site } from '../data/site';
+
+const projects = [
+  {
+    title: 'Bakery & café',
+    text: 'We built in a menu, WhatsApp cake orders, opening hours and directions.',
+    href: site.demos.bakery,
+    preview: {
+      bg: 'bg-[#FDE7D3]',
+      fg: 'text-[#7C2D12]',
+      brand: 'Bloom Bakery',
+      brandClass: '',
+      headline: 'Fresh from the oven, every morning.',
+      swatches: [
+        { cls: 'flex-1 bg-[#FBD5B5]' },
+        { cls: 'flex-1 bg-[#F9C79D]' },
+        { cls: 'flex-1 bg-[#FFF4EA]' },
+      ],
+    },
+  },
+  {
+    title: 'Clothing boutique',
+    text: 'We designed a product catalogue, new arrivals and "ask about this item" buttons.',
+    href: site.demos.boutique,
+    preview: {
+      bg: 'bg-[#18181B]',
+      fg: 'text-[#FAFAFA]',
+      brand: 'THREAD & CO.',
+      brandClass: 'tracking-[0.1em]',
+      headline: 'The new festive collection is in store.',
+      swatches: [
+        { cls: 'flex-1 bg-[#3F3F46]' },
+        { cls: 'flex-1 bg-[#A16207]' },
+        { cls: 'flex-1 bg-[#52525B]' },
+      ],
+    },
+  },
+  {
+    title: 'Salon & spa',
+    text: 'We added services and prices, online booking and a Google reviews section.',
+    href: site.demos.salon,
+    preview: {
+      bg: 'bg-[#E6F2EE]',
+      fg: 'text-[#14532D]',
+      brand: 'Glow Salon',
+      brandClass: '',
+      headline: 'Book your appointment in 30 seconds.',
+      swatches: [{ cls: 'flex-2 bg-white' }, { cls: 'flex-1 bg-[#166534]' }],
+    },
+  },
+];
+---
+
+<section id="work" class="spot-surface" aria-labelledby="work-title">
+  <div class="page-container flex flex-col gap-10 py-24">
+    <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
+      <div class="max-w-[640px]">
+        <div class="eyebrow text-brand-ink">Our work</div>
+        <h2 id="work-title" class="section-title mt-2">Websites we design for local businesses</h2>
+      </div>
+      <p class="max-w-[380px] text-slate-600">
+        A few concept designs from our studio. Every site we build starts from the business itself — its
+        products, its photos and its customers.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-7" data-reveal-stagger>
+      {
+        projects.map((p) => (
+          <article class="card-lift group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-surface">
+            <div
+              class:list={[
+                'flex h-[230px] flex-col gap-2.5 p-7 transition-transform duration-500 ease-soft group-hover:scale-[1.02]',
+                p.preview.bg,
+                p.preview.fg,
+              ]}
+              aria-hidden="true"
+            >
+              <span class:list={['font-display font-bold', p.preview.brandClass]}>{p.preview.brand}</span>
+              <span class="font-display text-[24px] leading-[1.15] font-bold">{p.preview.headline}</span>
+              <div class="mt-auto flex gap-2">
+                {p.preview.swatches.map((s) => (
+                  <span class:list={['h-15 rounded-lg', s.cls]} />
+                ))}
+              </div>
+            </div>
+            <div class="flex flex-1 flex-col gap-1.5 p-5.5">
+              <div class="flex justify-between gap-2">
+                <h3 class="text-[20px] transition-colors duration-200 group-hover:text-brand-ink">{p.title}</h3>
+                <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[12px] font-semibold text-slate-600">
+                  Concept
+                </span>
+              </div>
+              <p class="mb-3 text-[15px] text-slate-600">{p.text}</p>
+              <a
+                href={p.href}
+                class="btn btn-shine btn-glow mt-auto inline-flex items-center gap-2.5 self-start rounded-[10px] bg-brand px-4.5 py-3 text-[15px] font-semibold text-white hover:text-white"
+              >
+                <!-- "Live" dot -->
+                <span class="relative flex size-2.5" aria-hidden="true">
+                  <span class="absolute inset-0 animate-ping rounded-full bg-[#4ADE80] opacity-75"></span>
+                  <span class="relative size-2.5 rounded-full bg-[#4ADE80]"></span>
+                </span>
+                View live demo
+                <span
+                  aria-hidden="true"
+                  class="inline-block transition-transform duration-200 ease-soft group-hover:translate-x-1"
+                >
+                  →
+                </span>
+                <span class="sr-only"> of the {p.title.toLowerCase()} concept</span>
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

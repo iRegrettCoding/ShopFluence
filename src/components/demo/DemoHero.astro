@@ -1,0 +1,172 @@
+---
+/**
+ * Demo hero, in one of three layouts (set by `hero.layout` in the data file):
+ *   collage    text left, photo collage right           (bakery)
+ *   editorial  arch-shaped photos left, big type right  (boutique)
+ *   centered   centred type, quick-booking bar, photos  (salon)
+ * The gradient tiles stand in for the shop's own photos.
+ */
+import { tileBg, type DemoSite, type DemoTile } from '../../data/demos/types';
+import DemoButton from './DemoButton.astro';
+import DemoIcon from './DemoIcon.astro';
+
+interface Props {
+  demo: DemoSite;
+}
+const { demo } = Astro.props;
+const { hero } = demo;
+const [t1, t2, t3] = hero.tiles;
+
+const chip =
+  'rounded-full bg-(--d-surface)/85 px-3 py-1 text-[12px] font-semibold text-(--d-ink) backdrop-blur-sm';
+const fill = (tile: DemoTile) => `background: ${tileBg(tile.colors)}`;
+const zoom = 'absolute inset-0 transition-transform duration-700 ease-soft group-hover:scale-[1.04]';
+---
+
+<section id="top" style={`background: ${demo.theme.heroBg}`} aria-labelledby="hero-title">
+  {
+    hero.layout === 'collage' && (
+      <div class="mx-auto grid max-w-[1200px] items-center gap-12 px-5 py-14 md:grid-cols-[1.05fr_1fr] md:py-22">
+        <div class="flex flex-col gap-6">
+          <span
+            style="--d: 0ms"
+            class="hero-in self-start rounded-full border border-(--d-line) bg-(--d-surface) px-3.5 py-1.5 text-[13px] font-semibold text-(--d-muted)"
+          >
+            {hero.eyebrow}
+          </span>
+          <h1 id="hero-title" style="--d: 80ms" class="hero-in text-[clamp(40px,6.4vw,68px)] leading-[1.04] tracking-[-0.02em]">
+            {hero.title}
+          </h1>
+          <p style="--d: 160ms" class="hero-in max-w-[520px] text-[18px] text-(--d-muted)">{hero.text}</p>
+          <div style="--d: 240ms" class="hero-in flex flex-wrap gap-3">
+            <DemoButton action={demo.primary} />
+            <DemoButton action={hero.secondary} variant="secondary" />
+          </div>
+        </div>
+
+        <div style="--d: 200ms" class="hero-in relative" aria-hidden="true">
+          <div class="grid h-[300px] grid-cols-2 grid-rows-2 gap-3 md:h-[440px]">
+            {hero.tiles.map((tile, i) => (
+              <div class:list={['group relative overflow-hidden rounded-(--d-radius)', i === 0 && 'row-span-2']}>
+                <div class={zoom} style={fill(tile)} />
+                <span class:list={['absolute top-3 left-3', chip]}>{tile.label}</span>
+              </div>
+            ))}
+          </div>
+          <div class="float-slow absolute -bottom-5 left-4 flex items-center gap-3 rounded-2xl border border-(--d-line) bg-(--d-surface) px-4 py-3 shadow-(--d-shadow) md:-left-6">
+            <span class="flex size-10 items-center justify-center rounded-full bg-(--d-soft) text-(--d-highlight)">
+              <DemoIcon name="clock" />
+            </span>
+            <span class="flex flex-col leading-tight">
+              <span class="text-[14px] font-bold">{hero.badge.title}</span>
+              <span class="text-[13px] text-(--d-muted)">{hero.badge.text}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    hero.layout === 'editorial' && (
+      <div class="mx-auto grid max-w-[1200px] items-center gap-12 px-5 py-14 md:grid-cols-[0.95fr_1.05fr] md:gap-16 md:py-20">
+        <div class="flex flex-col gap-7 md:order-2">
+          <span style="--d: 0ms" class="hero-in flex items-center gap-3 text-[13px] font-semibold tracking-[0.18em] text-(--d-highlight) uppercase">
+            <span class="h-px w-10 bg-(--d-highlight)" aria-hidden="true" />
+            {hero.eyebrow}
+          </span>
+          <h1 id="hero-title" style="--d: 80ms" class="hero-in text-[clamp(44px,7vw,84px)] leading-[0.98] font-semibold tracking-[-0.02em]">
+            {hero.title}
+          </h1>
+          <p style="--d: 160ms" class="hero-in max-w-[480px] text-[18px] text-(--d-muted)">{hero.text}</p>
+          <div style="--d: 240ms" class="hero-in flex flex-wrap gap-3">
+            <DemoButton action={demo.primary} />
+            <DemoButton action={hero.secondary} variant="secondary" />
+          </div>
+          {hero.facts && (
+            <ul style="--d: 320ms" class="hero-in flex flex-wrap gap-x-6 gap-y-2 border-t border-(--d-line) pt-6 text-[14px] text-(--d-muted)">
+              {hero.facts.map((f) => (
+                <li class="flex items-center gap-2">
+                  <span class="size-1.5 rounded-full bg-(--d-highlight)" aria-hidden="true" />
+                  {f}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <!-- Arch-shaped "photos", like a lookbook -->
+        <div style="--d: 200ms" class="hero-in relative h-[400px] md:order-1 md:h-[560px]" aria-hidden="true">
+          <div class="group absolute top-0 right-0 h-[88%] w-[64%] overflow-hidden rounded-t-full">
+            <div class={zoom} style={fill(t1)} />
+            <span class:list={['absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap', chip]}>{t1.label}</span>
+          </div>
+          <div class="group absolute bottom-0 left-0 h-[62%] w-[46%] overflow-hidden rounded-t-full border-4 border-(--d-bg)">
+            <div class={zoom} style={fill(t2)} />
+            <span class:list={['absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap', chip]}>{t2.label}</span>
+          </div>
+          <div class="float-slow absolute top-6 left-0 flex items-center gap-3 rounded-full border border-(--d-line) bg-(--d-surface) py-2 pr-5 pl-2 shadow-(--d-shadow) md:top-10">
+            <span class="flex size-9 items-center justify-center rounded-full bg-(--d-accent) text-(--d-accent-ink)">
+              <DemoIcon name="sparkle" size={18} />
+            </span>
+            <span class="flex flex-col leading-tight">
+              <span class="text-[14px] font-bold">{hero.badge.title}</span>
+              <span class="text-[12px] text-(--d-muted)">{hero.badge.text}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    hero.layout === 'centered' && (
+      <div class="mx-auto flex max-w-[1200px] flex-col items-center gap-7 px-5 pt-16 pb-14 text-center md:pt-24 md:pb-20">
+        <span style="--d: 0ms" class="hero-in rounded-full bg-(--d-accent) px-4 py-1.5 text-[13px] font-semibold text-(--d-accent-ink)">
+          {hero.eyebrow}
+        </span>
+        <h1 id="hero-title" style="--d: 80ms" class="hero-in max-w-[860px] text-[clamp(40px,6.6vw,76px)] leading-[1.02] tracking-[-0.03em]">
+          {hero.title}
+        </h1>
+        <p style="--d: 160ms" class="hero-in max-w-[580px] text-[18px] text-(--d-muted)">{hero.text}</p>
+
+        <!-- Quick-booking bar -->
+        <div
+          style="--d: 240ms"
+          class="hero-in flex w-full max-w-[720px] flex-col gap-2 rounded-(--d-radius) border border-(--d-line) bg-(--d-surface) p-2 text-left shadow-(--d-shadow) md:flex-row md:items-center md:rounded-full"
+        >
+          <a href={hero.secondary.href} class="flex flex-1 items-center gap-3 rounded-full px-4 py-2.5 hover:bg-(--d-soft)">
+            <span class="text-(--d-highlight)"><DemoIcon name="scissors" /></span>
+            <span class="flex flex-col leading-tight">
+              <span class="text-[12px] text-(--d-muted)">Service</span>
+              <span class="font-semibold">Haircut & style</span>
+            </span>
+          </a>
+          <span class="hidden h-9 w-px bg-(--d-line) md:block" aria-hidden="true" />
+          <a href={demo.primary.href} class="flex flex-1 items-center gap-3 rounded-full px-4 py-2.5 hover:bg-(--d-soft)">
+            <span class="text-(--d-highlight)"><DemoIcon name="clock" /></span>
+            <span class="flex flex-col leading-tight">
+              <span class="text-[12px] text-(--d-muted)">{hero.badge.title}</span>
+              <span class="font-semibold">{hero.badge.text}</span>
+            </span>
+          </a>
+          <DemoButton action={demo.primary} class="md:rounded-full!" />
+        </div>
+        <a href={hero.secondary.href} style="--d: 300ms" class="hero-in text-[15px] font-semibold underline underline-offset-4">
+          {hero.secondary.label}
+        </a>
+
+        <ul style="--d: 340ms" class="hero-in mt-4 grid w-full grid-cols-3 gap-3 md:gap-5" aria-hidden="true">
+          {hero.tiles.map((tile) => (
+            <li class="group relative h-[130px] overflow-hidden rounded-(--d-radius) md:h-[220px]">
+              <div class={zoom} style={fill(tile)} />
+              <span class:list={['absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap max-md:px-2 max-md:text-[10.5px]', chip]}>
+                {tile.label}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+</section>
