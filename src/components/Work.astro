@@ -52,7 +52,8 @@ const projects = [
 ];
 ---
 
-<section id="work" class="spot-surface" aria-labelledby="work-title">
+<!-- On laptop-height screens, the "Work" link lands past most of the top padding, so the cards fit -->
+<section id="work" class="spot-surface md:[@media(max-height:900px)]:scroll-mt-[-72px]" aria-labelledby="work-title">
   <div class="page-container flex flex-col gap-10 py-24">
     <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
       <div class="max-w-[640px]">

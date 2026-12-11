@@ -2,7 +2,8 @@
 import { site } from '../data/site';
 ---
 
-<section id="pricing" class="spot-surface bg-slate-100" aria-labelledby="pricing-title">
+<!-- On laptop-height screens, the "Pricing" link lands past most of the top padding, so more of the cards show -->
+<section id="pricing" class="spot-surface bg-slate-100 md:[@media(max-height:900px)]:scroll-mt-[-72px]" aria-labelledby="pricing-title">
   <div class="page-container flex flex-col gap-11 py-24">
     <div class="max-w-[680px]" data-reveal>
       <div class="eyebrow text-brand-ink">Pricing</div>
