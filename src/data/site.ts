@@ -221,5 +221,6 @@ export const site = {
     },
   ] satisfies FaqItem[],
 
-  year: new Date().getFullYear(),
+  /** Copyright year in the footers (fixed, so it never depends on the build computer's clock) */
+  year: 2026,
 };
